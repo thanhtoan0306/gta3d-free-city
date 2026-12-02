@@ -72,7 +72,7 @@
   .prompt.on { opacity: 1; }
   .prompt kbd { background: #ffcf4d; color: #171008; border-radius: 4px; padding: 1px 7px; font: inherit; font-weight: 700; margin-right: 6px; }
 
-  .hint { position: absolute; left: 22px; bottom: 22px; font-size: 11px; color: #8996a5; line-height: 1.9; letter-spacing: .03em; }
+  .hint { position: absolute; left: 22px; bottom: 22px; font-size: 11px; color: #a9b6c4; line-height: 1.9; letter-spacing: .03em; text-shadow: 0 1px 6px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.9); }
   .hint kbd { display: inline-block; padding: 1px 6px; border: 1px solid #6d7b8a; border-radius: 4px; color: #e8eef4; font: inherit; font-size: 10px; }
 
   .toast {
@@ -498,7 +498,7 @@ function addBuilding(x, z, w, d, h) {
 
 const TRUNK_MAT = new THREE.MeshStandardMaterial({ color: 0x4b3628, roughness: 1 });
 const LEAF_MAT = new THREE.MeshStandardMaterial({ color: 0x356b3d, roughness: 0.95, flatShading: true });
-const GRASS_MAT = new THREE.MeshStandardMaterial({ color: 0x3f6b45, roughness: 1 });
+const GRASS_MAT = new THREE.MeshStandardMaterial({ map: noiseTexture('#6f9c60', 0.25, 16), color: 0xffffff, roughness: 1 });
 const PATH_MAT = new THREE.MeshStandardMaterial({ color: 0x8d8474, roughness: 1 });
 
 function addTree(x, z, s = 1) {
@@ -543,25 +543,44 @@ function addPark(cx, cz, isPlaza) {
 
   // đài phun nước ở quảng trường trung tâm
   if (isPlaza) {
-    const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 0.7, 24), new THREE.MeshStandardMaterial({ color: 0x9a958a, roughness: 0.8 }));
-    basin.position.set(cx, 0.7, cz);
-    basin.castShadow = true; basin.receiveShadow = true;
-    city.add(basin);
+    const stone = new THREE.MeshStandardMaterial({ color: 0x9a958a, roughness: 0.8 });
 
+    // thành đài (hở để nhìn thấy mặt nước bên trong)
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.45, 0.8, 28, 1, true), stone);
+    wall.material.side = THREE.DoubleSide;
+    wall.position.set(cx, 0.75, cz);
+    wall.castShadow = true; wall.receiveShadow = true;
+    city.add(wall);
+
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.13, 8, 32), stone);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.set(cx, 1.15, cz);
+    rim.castShadow = true;
+    city.add(rim);
+
+    // mặt nước
     const water = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.0, 3.0, 0.06, 24),
-      new THREE.MeshStandardMaterial({ color: 0x4f9ec4, roughness: 0.15, metalness: 0.6, emissive: 0x123344, emissiveIntensity: 0.4 })
+      new THREE.CircleGeometry(3.4, 32),
+      new THREE.MeshStandardMaterial({ color: 0x3f93bb, roughness: 0.12, metalness: 0.75, emissive: 0x0d2735, emissiveIntensity: 0.5 })
     );
-    water.position.set(cx, 1.02, cz);
+    water.rotation.x = -Math.PI / 2;
+    water.position.set(cx, 0.92, cz);
     city.add(water);
 
+    // cột nước
     const jet = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.12, 0.3, 2.6, 12, 1, true),
-      new THREE.MeshStandardMaterial({ color: 0x9fd8ef, transparent: true, opacity: 0.35, roughness: 0.2 })
+      new THREE.CylinderGeometry(0.07, 0.2, 2.2, 12, 1, true),
+      new THREE.MeshStandardMaterial({ color: 0xbde9ff, transparent: true, opacity: 0.22, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false })
     );
-    jet.position.set(cx, 2.2, cz);
+    jet.position.set(cx, 2.05, cz);
     city.add(jet);
-    colliders.push({ x: cx, z: cz, hx: 3.5, hz: 3.5 });
+
+    const jetBase = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 0.5, 16), stone);
+    jetBase.position.set(cx, 1.17, cz);
+    jetBase.castShadow = true;
+    city.add(jetBase);
+
+    colliders.push({ x: cx, z: cz, hx: 3.55, hz: 3.55 });
   }
 
   // cây xanh (giữ khoảng trống quanh đài phun nước)
@@ -961,6 +980,7 @@ const state = {
   mode: 'foot',           // 'foot' | 'car'
   keys: Object.create(null),
   cam: { yaw: 0, pitch: 0.24, dist: 7.2 },
+  look: 0,
   money: 3450,
   health: 100,
   missionIndex: 0,
@@ -1199,8 +1219,14 @@ canvas.addEventListener('pointerup', () => { dragging = false; });
 canvas.addEventListener('pointercancel', () => { dragging = false; });
 canvas.addEventListener('pointermove', (e) => {
   if (!dragging) return;
-  state.cam.yaw -= (e.clientX - lastX) * 0.0045;
-  state.cam.pitch = clamp(state.cam.pitch + (e.clientY - lastY) * 0.0035, -0.22, 1.15);
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  if (state.mode === 'car') {
+    state.look = clamp(state.look - dx * 0.005, -2.2, 2.2);
+  } else {
+    state.cam.yaw -= dx * 0.0045;
+    state.cam.pitch = clamp(state.cam.pitch + dy * 0.0035, -0.22, 1.15);
+  }
   lastX = e.clientX;
   lastY = e.clientY;
 });
@@ -1232,6 +1258,7 @@ function toggleVehicle() {
     player.heading = h;
     player.group.visible = true;
     state.mode = 'foot';
+    state.look = 0;
     ui.speedo.classList.remove('on');
     toast('Đã xuống xe');
     return;
@@ -1239,6 +1266,7 @@ function toggleVehicle() {
 
   if (player.pos.distanceTo(heroCar.pos) < 5.6) {
     state.mode = 'car';
+    state.look = 0;
     player.group.visible = false;
     ui.speedo.classList.add('on');
     state.cam.yaw = heroCar.heading;
@@ -1284,6 +1312,16 @@ function updateFoot(dt) {
   player.pos.z += player.vel.z * dt;
 
   resolveCollisions(player.pos, 0.42);
+
+  // không đi xuyên qua xe của mình
+  const cdx = player.pos.x - heroCar.pos.x;
+  const cdz = player.pos.z - heroCar.pos.z;
+  const cd = Math.hypot(cdx, cdz);
+  if (cd > 0.001 && cd < 2.3) {
+    player.pos.x = heroCar.pos.x + (cdx / cd) * 2.3;
+    player.pos.z = heroCar.pos.z + (cdz / cd) * 2.3;
+  }
+
   player.pos.x = clamp(player.pos.x, -CFG.half - 26, CFG.half + 26);
   player.pos.z = clamp(player.pos.z, -CFG.half - 26, CFG.half + 26);
 
@@ -1359,14 +1397,19 @@ function updateCar(dt) {
   player.pos.set(heroCar.pos.x, 0, heroCar.pos.z);
   player.heading = heroCar.heading;
 
-  // camera sau xe
+  // camera sau xe (kéo chuột để ngoái nhìn, tự trả về sau lưng)
+  state.look = damp(state.look, 0, 2.0, dt);
+  const camYaw = heroCar.heading + state.look;
+  const cf = tmpB.set(Math.sin(camYaw), 0, Math.cos(camYaw));
+
   const camTarget = tmpC.set(
-    heroCar.pos.x - fwd.x * 7.4,
-    3.2,
-    heroCar.pos.z - fwd.z * 7.4
+    heroCar.pos.x - cf.x * 7.4,
+    3.35,
+    heroCar.pos.z - cf.z * 7.4
   );
   camera.position.lerp(camTarget, 1 - Math.exp(-5.5 * dt));
-  camera.lookAt(heroCar.pos.x + fwd.x * 5.5, 1.45, heroCar.pos.z + fwd.z * 5.5);
+  if (camera.position.distanceTo(camTarget) > 16) camera.position.copy(camTarget);
+  camera.lookAt(heroCar.pos.x + cf.x * 5.5, 1.45, heroCar.pos.z + cf.z * 5.5);
 
   const targetFov = 58 + Math.abs(heroCar.speed) * 0.42;
   camera.fov = damp(camera.fov, clamp(targetFov, 58, 86), 3, dt);
@@ -1389,6 +1432,7 @@ function updateCameraFoot(dt) {
   desired.y = Math.max(desired.y, 0.9);
 
   camera.position.lerp(desired, 1 - Math.exp(-9 * dt));
+  if (camera.position.distanceTo(desired) > 14) camera.position.copy(desired);
   camera.lookAt(target);
 
   camera.fov = damp(camera.fov, 58, 4, dt);
@@ -1621,7 +1665,7 @@ function frame() {
 }
 
 // hook kiểm thử
-window.__game = { THREE, scene, camera, renderer, state, player, heroCar, assets, traffic, peds };
+window.__game = { THREE, scene, camera, renderer, state, player, heroCar, assets, traffic, peds, updateFoot, updateCar, updateCameraFoot };
 
 /* =========================================================
    16. KHỞI ĐỘNG

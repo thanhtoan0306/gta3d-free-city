@@ -665,7 +665,7 @@ const pedTemplate = { obj: null, clip: null, isFallback: false };
 const player = {
   pos: new THREE.Vector3(0, 0, -HALF + 30),
   vel: new THREE.Vector3(),
-  heading: 0, speed: 0, mesh: null, radius: 1.7
+  heading: 0, speed: 0, mesh: null, radius: 2.4
 };
 
 const traffic = [];
@@ -677,8 +677,10 @@ const checkpoints = [];
    ========================================================= */
 async function boot() {
   loadBar.classList.add('on');
+  loadFill.style.width = '8%';
 
   const results = await Promise.allSettled([loadGLB(CAR_URL), loadGLB(PED_URL)]);
+  loadFill.style.width = '70%';
 
   /* ---- xe ---- */
   if (results[0].status === 'fulfilled') {
@@ -746,6 +748,7 @@ async function boot() {
 
   playBtn.disabled = false;
   playBtn.textContent = 'BẮT ĐẦU CHƠI';
+  loadFill.style.width = '100%';
   loadBar.classList.remove('on');
   document.getElementById('missionText').textContent = 'Sẵn sàng — nhấn Bắt đầu';
 }
@@ -763,6 +766,7 @@ function spawnPlayer() {
   if (state.modelFlip < 0) m.rotation.y += Math.PI;
   g.add(m);
   g.position.copy(player.pos);
+  g.rotation.y = player.heading;
   scene.add(g);
   player.mesh = g;
 }
@@ -977,18 +981,16 @@ function updatePlayerCar(dt) {
   const speedFactor = clamp(Math.abs(fwdSpeed) / 9, 0, 1);
   const dirSign = fwdSpeed >= 0 ? 1 : -1;
   player.heading += steerInput * TURN_RATE * dt * speedFactor * dirSign * (handbrake ? 1.35 : 1);
+  player.speed = fwdSpeed;        // cập nhật sớm, tránh trễ 1 frame
 
   player.pos.addScaledVector(player.vel, dt);
-
-  // tốc độ hiện tại (dùng cho va chạm & truy nã)
-  player.speed = player.vel.dot(forward);
 
   const bx = player.pos.x, bz = player.pos.z;
   resolveCollisions(player.pos, player.radius, player.vel);
   if (bx !== player.pos.x || bz !== player.pos.z) {
     player.vel.multiplyScalar(0.55);
     player.speed = player.vel.dot(forward);
-    if (Math.abs(player.speed) > 24) addWanted(1, 'Đâm vào toà nhà');
+    if (Math.abs(player.speed) > 20) { addWanted(1, 'Đâm vào toà nhà'); player.speed *= 0.5; }
   }
 
   const lim2 = HALF - 3;
@@ -1138,9 +1140,9 @@ function updatePeds(dt) {
    13. CẢNH SÁT
    ========================================================= */
 function addWanted(n, reason) {
+  state.wantedTimer = 0;          // reset đồng hồ truy nã dù đã 5★
   if (state.wanted >= 5) return;
   state.wanted = clamp(state.wanted + n, 0, 5);
-  state.wantedTimer = 0;
   if (reason) toast(reason + ' — truy nã ' + state.wanted + '★');
   syncWanted();
   ensurePolice();
@@ -1208,7 +1210,8 @@ function updatePolice(dt) {
     }
     if (blocked) {
       cop.heading += (i % 2 === 0 ? 1 : -1) * 7 * dt;
-      cop.speed *= 0.9;
+      // giữ tốc độ tối thiểu để không kẹt vĩnh viễn vào toà nhà
+      cop.speed = Math.max(7, cop.speed * 0.9);
     } else {
       cop.pos.copy(next);
     }
@@ -1267,6 +1270,7 @@ function updateMission(dt) {
     cp.mesh.visible = false;
     state.score += 120;
     state.missionIndex++;
+    state.missionTimer = 0;
 
     if (state.missionIndex >= checkpoints.length) {
       state.score += 500;
@@ -1309,7 +1313,8 @@ function updateCamera(dt) {
     desired = base.clone().addScaledVector(fwd, -16).add(new THREE.Vector3(0, 7.5, 0));
     look = base.clone().addScaledVector(fwd, 8).add(new THREE.Vector3(0, 1.2, 0));
   } else {
-    desired = base.clone().add(new THREE.Vector3(0, 32, -0.1));
+    // top-down: nhìn thẳng xuống, tránh up song song bằng epsilon
+    desired = base.clone().add(new THREE.Vector3(0, 34, 0.6));
     look = base.clone();
   }
 
@@ -1371,7 +1376,7 @@ function updateHUD(dt) {
     const d = Math.hypot(player.pos.x - cp.pos.x, player.pos.z - cp.pos.z);
     elMissionTitle.textContent = 'Trạm ' + (state.missionIndex + 1) + '/' + checkpoints.length;
     elMissionText.textContent = 'Lái tới vòng sáng xanh';
-    elMissionTime.textContent = Math.round(d) + ' m';
+    elMissionTime.textContent = Math.round(d) + ' m · ' + state.missionTimer.toFixed(1) + 's';
   }
 }
 
