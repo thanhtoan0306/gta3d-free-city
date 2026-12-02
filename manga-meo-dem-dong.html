@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chú mèo đêm đông — Manga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --paper: #f4f1ea;
+    --panel: #ffffff;
+    --muted: #555;
+    --accent: #1a1a1a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: Roboto, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: #1a1a1a;
+    color: var(--ink);
+  }
+  body { min-height: 100vh; }
+
+  /* Manga reader layout */
+  .reader {
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--paper);
+    padding: 24px 16px 40px;
+    box-shadow: 0 0 60px rgba(0,0,0,.6);
+  }
+
+  header.top {
+    text-align: center;
+    padding: 8px 0 20px;
+    border-bottom: 3px solid var(--ink);
+    margin-bottom: 24px;
+  }
+  header.top h1 {
+    font-size: 34px; margin: 0; letter-spacing: 1px;
+    font-weight: 900;
+  }
+  header.top .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  header.top .meta { font-size: 11px; color: var(--muted); margin-top: 8px; }
+
+  /* Panel grid */
+  .page {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .panel {
+    background: var(--panel);
+    border: 3px solid var(--ink);
+    position: relative;
+    overflow: hidden;
+    min-height: 180px;
+  }
+  .panel .art {
+    width: 100%; height: 100%;
+    display: block;
+  }
+  .caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(255,255,255,.85);
+    padding: 6px 10px; font-size: 12px; font-style: italic;
+    border-top: 1px solid var(--ink);
+  }
+
+  /* Speech bubbles */
+  .bubble {
+    position: absolute;
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    padding: 8px 12px;
+    font-size: 13px;
+    max-width: 55%;
+    box-shadow: 2px 2px 0 var(--ink);
+    z-index: 5;
+  }
+  .bubble .tail {
+    position: absolute; bottom: -10px; left: 20px;
+    width: 0; height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 10px solid var(--ink);
+  }
+  .bubble .tail::after {
+    content: ""; position: absolute; top: -12px; left: -7px;
+    width: 0; height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 9px solid #fff;
+  }
+  .bubble.right { right: 12px; top: 12px; }
+  .bubble.left { left: 12px; top: 12px; }
+  .bubble.bottom { bottom: 40px; left: 12px; }
+  .bubble.think { border-radius: 24px; font-style: italic; }
+  .bubble.narr { background: #fff; border-style: dashed; font-size: 12px; }
+
+  /* SFX */
+  .sfx {
+    position: absolute;
+    font-weight: 900; font-size: 26px;
+    color: var(--ink);
+    text-shadow: 2px 2px 0 #fff, -1px -1px 0 #fff;
+    z-index: 6;
+    transform: rotate(-8deg);
+  }
+
+  /* Page break / chapter */
+  .chapter {
+    text-align: center; margin: 36px 0 16px;
+    font-size: 18px; font-weight: 900;
+    letter-spacing: 2px;
+  }
+  .chapter::before, .chapter::after {
+    content: "——"; margin: 0 12px; color: var(--muted);
+  }
+
+  footer.end {
+    text-align: center; padding-top: 24px; border-top: 3px solid var(--ink);
+    font-size: 12px; color: var(--muted);
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .panel { min-height: 150px; }
+    header.top h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="reader">
+  <header class="top">
+    <h1>CHÚ MÈO ĐÊM ĐÔNG</h1>
+    <div class="sub">Một câu chuyện manga ngắn · Mùa đông · Đêm khuya</div>
+    <div class="meta">Tác giả: Ẩn danh · Chương 1: "Tiếng kêu trong tuyết"</div>
+  </header>
+
+  <!-- CHAPTER 1 -->
+  <div class="chapter">CHƯƠNG 1</div>
+
+  <!-- Panel 1 -->
+  <div class="page">
+    <div class="panel" style="min-height:260px;">
+      <svg class="art" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+        <!-- sky night -->
+        <rect width="600" height="260" fill="#111"/>
+        <!-- snow ground -->
+        <path d="M0 200 Q150 190 300 205 T600 195 L600 260 L0 260 Z" fill="#eee"/>
+        <!-- snowflakes -->
+        <g fill="#fff" opacity=".9">
+          <circle cx="60" cy="40" r="2"/><circle cx="120" cy="90" r="1.5"/>
+          <circle cx="200" cy="30" r="2"/><circle cx="280" cy="70" r="1.5"/>
+          <circle cx="360" cy="45" r="2"/><circle cx="440" cy="85" r="1.5"/>
+          <circle cx="520" cy="35" r="2"/><circle cx="90" cy="140" r="1.5"/>
+          <circle cx="470" cy="130" r="2"/>
+        </g>
+        <!-- moon -->
+        <circle cx="500" cy="60" r="28" fill="#fff"/>
+        <circle cx="490" cy="52" r="6" fill="#111" opacity=".15"/>
+        <!-- house silhouette -->
+        <rect x="60" y="150" width="120" height="60" fill="#222"/>
+        <polygon points="60,150 120,110 180,150" fill="#222"/>
+        <rect x="100" y="175" width="20" height="35" fill="#444"/>
+        <!-- window light -->
+        <rect x="70" y="160" width="22" height="22" fill="#ffd27f"/>
+        <!-- cat on roof -->
+        <g transform="translate(130,138)">
+          <!-- body -->
+          <ellipse cx="0" cy="0" rx="16" ry="10" fill="#000"/>
+          <!-- head -->
+          <circle cx="18" cy="-6" r="9" fill="#000"/>
+          <!-- ears -->
+          <polygon points="12,-12 14,-20 18,-13" fill="#000"/>
+          <polygon points="20,-13 24,-20 26,-12" fill="#000"/>
+          <!-- eyes -->
+          <circle cx="16" cy="-7" r="1.6" fill="#ffd27f"/>
+          <circle cx="22" cy="-7" r="1.6" fill="#ffd27f"/>
+          <!-- tail -->
+          <path d="M-14,2 Q-22,-8 -18,-16" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- smoke -->
+        <path d="M120 108 q-4 -12 2 -20 q4 -8 -2 -16" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>
+      </svg>
+      <div class="bubble narr left" style="top:14px; left:14px; max-width:40%;">Đêm đông đầu tiên của chú mèo nhỏ...</div>
+      <div class="sfx" style="top:170px; right:20px; transform:rotate(6deg);">Fuuu...</div>
+    </div>
+  </div>
+
+  <!-- Panel 2 -->
+  <div class="page">
+    <div class="panel" style="min-height:220px;">
+      <svg class="art" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="600" height="220" fill="#f4f1ea"/>
+        <!-- snow -->
+        <path d="M0 170 Q100 160 200 175 T400 165 T600 172 L600 220 L0 220 Z" fill="#ddd"/>
+        <!-- alley -->
+        <rect x="0" y="80" width="600" height="90" fill="#cfcfcf"/>
+        <rect x="40" y="60" width="90" height="110" fill="#b0b0b0"/>
+        <rect x="470" y="50" width="100" height="120" fill="#b0b0b0"/>
+        <!-- cat walking -->
+        <g transform="translate(300,150)">
+          <ellipse cx="0" cy="0" rx="22" ry="12" fill="#000"/>
+          <circle cx="24" cy="-8" r="10" fill="#000"/>
+          <polygon points="18,-15 20,-24 24,-16" fill="#000"/>
+          <polygon points="26,-16 30,-24 34,-15" fill="#000"/>
+          <circle cx="22" cy="-9" r="1.8" fill="#ffd27f"/>
+          <circle cx="28" cy="-9" r="1.8" fill="#ffd27f"/>
+          <!-- legs -->
+          <line x1="-10" y1="8" x2="-12" y2="22" stroke="#000" stroke-width="3"/>
+          <line x1="0" y1="10" x2="2" y2="24" stroke="#000" stroke-width="3"/>
+          <line x1="10" y1="8" x2="8" y2="22" stroke="#000" stroke-width="3"/>
+          <line x1="20" y1="6" x2="22" y2="20" stroke="#000" stroke-width="3"/>
+          <path d="M-20,0 Q-30,-10 -26,-20" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- footprints -->
+        <g fill="#888" opacity=".5">
+          <ellipse cx="250" cy="168" rx="3" ry="2"/><ellipse cx="258" cy="168" rx="3" ry="2"/>
+          <ellipse cx="230" cy="170" rx="3" ry="2"/><ellipse cx="238" cy="170" rx="3" ry="2"/>
+        </g>
+        <!-- trash can -->
+        <rect x="160" y="120" width="30" height="50" fill="#777" stroke="#000" stroke-width="2"/>
+        <ellipse cx="175" cy="120" rx="16" ry="5" fill="#888" stroke="#000" stroke-width="2"/>
+      </svg>
+      <div class="bubble think right" style="top:16px; right:16px;">Nơi nào... ấm áp hơn nhỉ?</div>
+      <div class="bubble bottom" style="bottom:18px; left:16px;">Meo... meo...</div>
+    </div>
+  </div>
+
+  <!-- Panel 3 (wide) -->
+  <div class="page">
+    <div class="panel" style="min-height:200px;">
+      <svg class="art" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+        <rect width="600" height="200" fill="#0e0e0e"/>
+        <!-- window -->
+        <rect x="200" y="30" width="200" height="140" fill="#1a1a1a" stroke="#fff" stroke-width="3"/>
+        <line x1="300" y1="30" x2="300" y2="170" stroke="#fff" stroke-width="2"/>
+        <line x1="200" y1="100" x2="400" y2="100" stroke="#fff" stroke-width="2"/>
+        <!-- outside snow behind glass -->
+        <g fill="#fff" opacity=".7">
+          <circle cx="230" cy="60" r="2"/><circle cx="260" cy="90" r="1.5"/>
+          <circle cx="340" cy="50" r="2"/><circle cx="370" cy="80" r="1.5"/>
+          <circle cx="220" cy="130" r="1.5"/><circle cx="380" cy="140" r="2"/>
+        </g>
+        <!-- cat pressing nose to glass -->
+        <g transform="translate(300,160)">
+          <ellipse cx="0" cy="0" rx="26" ry="14" fill="#000"/>
+          <circle cx="0" cy="-12" r="12" fill="#000"/>
+          <polygon points="-8,-20 -6,-30 -2,-22" fill="#000"/>
+          <polygon points="2,-22 6,-30 8,-20" fill="#000"/>
+          <ellipse cx="0" cy="-6" rx="3" ry="2" fill="#ffd27f"/>
+          <circle cx="-4" cy="-13" r="1.8" fill="#ffd27f"/>
+          <circle cx="4" cy="-13" r="1.8" fill="#ffd27f"/>
+        </g>
+        <!-- warm glow inside -->
+        <radialGradient id="glow" cx="50%" cy="50%">
+          <stop offset="0%" stop-color="#ffd27f" stop-opacity=".35"/>
+          <stop offset="100%" stop-color="#ffd27f" stop-opacity="0"/>
+        </radialGradient>
+        <rect x="0" y="0" width="600" height="200" fill="url(#glow)"/>
+      </svg>
+      <div class="bubble narr" style="top:14px; left:14px;">Bên trong cửa sổ, một ánh đèn vàng ấm áp...</div>
+      <div class="bubble think" style="bottom:14px; right:14px; max-width:45%;">Có ai... ở đó không?</div>
+    </div>
+  </div>
+
+  <!-- CHAPTER 2 -->
+  <div class="chapter">CHƯƠNG 2</div>
+
+  <!-- Panel 4 -->
+  <div class="page">
+    <div class="panel" style="min-height:240px;">
+      <svg class="art" viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg">
+        <rect width="600" height="240" fill="#f4f1ea"/>
+        <!-- interior room -->
+        <rect x="0" y="0" width="600" height="240" fill="#f0e6d2"/>
+        <!-- floor -->
+        <rect x="0" y="180" width="600" height="60" fill="#c9a87c"/>
+        <!-- fireplace -->
+        <rect x="400" y="80" width="140" height="110" fill="#5a3a2a" stroke="#000" stroke-width="2"/>
+        <rect x="420" y="100" width="100" height="80" fill="#1a1a1a"/>
+        <!-- fire -->
+        <path d="M430 180 Q450 130 470 180 Q490 120 510 180" fill="#ff6a00"/>
+        <path d="M440 180 Q460 150 480 180" fill="#ffd27f"/>
+        <!-- warmth glow -->
+        <radialGradient id="fireglow" cx="50%" cy="50%">
+          <stop offset="0%" stop-color="#ff6a00" stop-opacity=".4"/>
+          <stop offset="100%" stop-color="#ff6a00" stop-opacity="0"/>
+        </radialGradient>
+        <rect x="360" y="60" width="220" height="160" fill="url(#fireglow)"/>
+        <!-- old man -->
+        <g transform="translate(120,170)">
+          <rect x="-18" y="-60" width="36" height="50" fill="#4a5a7a"/>
+          <circle cx="0" cy="-75" r="16" fill="#e8c9a8"/>
+          <path d="M-16 -78 Q0 -92 16 -78" fill="#fff" stroke="#ccc" stroke-width="1"/>
+          <!-- beard -->
+          <path d="M-10 -68 Q0 -58 10 -68 L10 -60 Q0 -52 -10 -60 Z" fill="#fff"/>
+          <!-- eyes -->
+          <circle cx="-5" cy="-78" r="1.5" fill="#000"/>
+          <circle cx="5" cy="-78" r="1.5" fill="#000"/>
+          <!-- smile -->
+          <path d="M-6 -70 Q0 -66 6 -70" stroke="#000" stroke-width="1.2" fill="none"/>
+        </g>
+        <!-- door slightly open -->
+        <rect x="230" y="90" width="60" height="90" fill="#6b4a2a" stroke="#000" stroke-width="2"/>
+        <circle cx="282" cy="135" r="3" fill="#ffd27f"/>
+      </svg>
+      <div class="bubble left" style="top:16px; left:16px;">A... ai đó ở ngoài?</div>
+      <div class="bubble right" style="top:16px; right:16px; max-width:48%;">Meo... meo...</div>
+    </div>
+  </div>
+
+  <!-- Panel 5 -->
+  <div class="page">
+    <div class="panel" style="min-height:230px;">
+      <svg class="art" viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg">
+        <rect width="600" height="230" fill="#f0e6d2"/>
+        <rect x="0" y="175" width="600" height="55" fill="#c9a87c"/>
+        <!-- man kneeling -->
+        <g transform="translate(200,175)">
+          <rect x="-20" y="-70" width="40" height="60" fill="#4a5a7a"/>
+          <circle cx="0" cy="-85" r="16" fill="#e8c9a8"/>
+          <path d="M-16 -88 Q0 -102 16 -88" fill="#fff"/>
+          <path d="M-10 -78 Q0 -68 10 -78 L10 -70 Q0 -62 -10 -70 Z" fill="#fff"/>
+        </g>
+        <!-- cat in arms -->
+        <g transform="translate(240,130)">
+          <ellipse cx="0" cy="0" rx="18" ry="11" fill="#000"/>
+          <circle cx="14" cy="-6" r="9" fill="#000"/>
+          <polygon points="8,-12 10,-20 14,-13" fill="#000"/>
+          <polygon points="16,-13 20,-20 22,-12" fill="#000"/>
+          <circle cx="12" cy="-7" r="1.6" fill="#ffd27f"/>
+          <circle cx="18" cy="-7" r="1.6" fill="#ffd27f"/>
+          <!-- little smile -->
+          <path d="M10 -2 Q14 2 18 -2" stroke="#ffd27f" stroke-width="1" fill="none"/>
+        </g>
+        <!-- blanket -->
+        <path d="M180 140 Q230 120 280 145 Q300 160 260 175 L180 175 Z" fill="#8b3a3a" opacity=".85"/>
+        <!-- fire glow -->
+        <radialGradient id="g2" cx="50%" cy="50%">
+          <stop offset="0%" stop-color="#ff6a00" stop-opacity=".3"/>
+          <stop offset="100%" stop-color="#ff6a00" stop-opacity="0"/>
+        </radialGradient>
+        <rect x="380" y="60" width="200" height="160" fill="url(#g2)"/>
+        <rect x="400" y="80" width="140" height="110" fill="#5a3a2a" stroke="#000" stroke-width="2"/>
+        <rect x="420" y="100" width="100" height="80" fill="#1a1a1a"/>
+        <path d="M430 180 Q450 130 470 180 Q490 120 510 180" fill="#ff6a00"/>
+      </svg>
+      <div class="bubble left" style="top:16px; left:16px; max-width:50%;">Con lạnh lắm phải không, bé nhỏ?</div>
+      <div class="bubble bottom" style="bottom:18px; left:16px;">Purr... purr...</div>
+      <div class="sfx" style="top:110px; right:30px; transform:rotate(-6deg);">Purr!</div>
+    </div>
+  </div>
+
+  <!-- Panel 6 -->
+  <div class="page">
+    <div class="panel" style="min-height:220px;">
+      <svg class="art" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="600" height="220" fill="#f0e6d2"/>
+        <rect x="0" y="170" width="600" height="50" fill="#c9a87c"/>
+        <!-- cat sleeping by fire -->
+        <g transform="translate(470,165)">
+          <ellipse cx="0" cy="0" rx="30" ry="14" fill="#000"/>
+          <circle cx="28" cy="-8" r="11" fill="#000"/>
+          <polygon points="22,-15 24,-24 28,-17" fill="#000"/>
+          <polygon points="30,-17 34,-24 36,-15" fill="#000"/>
+          <!-- closed eyes -->
+          <path d="M24 -9 Q28 -6 32 -9" stroke="#ffd27f" stroke-width="1.2" fill="none"/>
+          <path d="M34 -9 Q38 -6 42 -9" stroke="#ffd27f" stroke-width="1.2" fill="none"/>
+          <path d="M-28,2 Q-40,-6 -34,-16" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- blanket -->
+        <path d="M440 150 Q470 135 510 150 L505 175 L445 175 Z" fill="#8b3a3a" opacity=".7"/>
+        <!-- fireplace -->
+        <rect x="60" y="90" width="120" height="95" fill="#5a3a2a" stroke="#000" stroke-width="2"/>
+        <rect x="75" y="108" width="90" height="70" fill="#1a1a1a"/>
+        <path d="M85 178 Q105 130 125 178 Q145 120 165 178" fill="#ff6a00"/>
+        <path d="M95 178 Q115 150 135 178" fill="#ffd27f"/>
+        <!-- man in armchair -->
+        <g transform="translate(260,160)">
+          <rect x="-25" y="-55" width="50" height="50" fill="#4a5a7a"/>
+          <circle cx="0" cy="-70" r="16" fill="#e8c9a8"/>
+          <path d="M-16 -73 Q0 -87 16 -73" fill="#fff"/>
+          <path d="M-10 -63 Q0 -55 10 -63 L10 -56 Q0 -49 -10 -56 Z" fill="#fff"/>
+          <!-- book -->
+          <rect x="10" y="-30" width="22" height="16" fill="#fff" stroke="#000" stroke-width="1"/>
+          <line x1="21" y1="-30" x2="21" y2="-14" stroke="#000" stroke-width="1"/>
+        </g>
+        <!-- armchair -->
+        <path d="M225 160 Q225 120 260 115 Q295 120 295 160 L295 175 L225 175 Z" fill="#7a5a3a" stroke="#000" stroke-width="2"/>
+        <!-- window with snow -->
+        <rect x="330" y="40" width="90" height="70" fill="#1a1a1a" stroke="#000" stroke-width="2"/>
+        <g fill="#fff" opacity=".8">
+          <circle cx="350" cy="60" r="2"/><circle cx="380" cy="75" r="1.5"/>
+          <circle cx="400" cy="55" r="2"/>
+        </g>
+      </svg>
+      <div class="bubble narr" style="top:14px; left:14px;">Và chú mèo đã tìm được một ngôi nhà.</div>
+      <div class="bubble think right" style="bottom:18px; right:16px; max-width:46%;">...ấm áp.</div>
+    </div>
+  </div>
+
+  <footer class="end">
+    <p>— Hết chương 2 —</p>
+    <p style="margin-top:8px;">© Manga "Chú mèo đêm đông" · Trang HTML tĩnh</p>
+  </footer>
+</div>
+</body>
+</html>

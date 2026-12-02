@@ -1,0 +1,192 @@
+{
+  "title": "Smoke test",
+  "source": "C:\\Users\\ADMIN\\Downloads\\FDown.vn_Tai_video_Facebook_720p (HD)_6ae0.mp4",
+  "duration": 121.75,
+  "width": 720,
+  "height": 1280,
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 4.3,
+      "text": "Thật, thật khó tin. Chỉ trong 4 năm, ngôi số 1 của AI đã đổi chủ 16 lần."
+    },
+    {
+      "start": 4.82,
+      "end": 7.18,
+      "text": "ChatGPT ra mắt, 2 tháng đạt 100 triệu người dùng."
+    },
+    {
+      "start": 7.6,
+      "end": 10.46,
+      "text": "Google vội vã tung ra bát, hiệu quả kém, cổ phiếu lao dốc."
+    },
+    {
+      "start": 11.0,
+      "end": 13.78,
+      "text": "GPT-4 ra mắt, trong nước Trung Quốc dấy lên cuộc chiến trăm mô hình."
+    },
+    {
+      "start": 14.24,
+      "end": 17.2,
+      "text": "Văn tâm nhất ngôn, thông nghĩa thiên vấn, ChatGLM lần lượt trình làng."
+    },
+    {
+      "start": 17.68,
+      "end": 20.3,
+      "text": "Meta mở nguồn Lama 2, cho phép dùng thương mại miễn phí."
+    },
+    {
+      "start": 20.74,
+      "end": 23.14,
+      "text": "Kimmy ra mắt, chủ lực là văn bản dài 200.000 chữ."
+    },
+    {
+      "start": 23.7,
+      "end": 26.2,
+      "text": "Gemini ra mắt, Google đối đầu trực diện GPT-4."
+    },
+    {
+      "start": 26.2,
+      "end": 29.6,
+      "text": "Cloud 3 Opus lần đầu tiên đẩy GPT-4 khỏi ngôi số 1"
+    },
+    {
+      "start": 29.6,
+      "end": 32.4,
+      "text": "DeepSync V2 hạ giá xuống còn 1 tệ mỗi triệu token"
+    },
+    {
+      "start": 32.4,
+      "end": 33.86,
+      "text": "Cuộc chiến giá trong nước bùng nổ"
+    },
+    {
+      "start": 33.86,
+      "end": 37.56,
+      "text": "GPT-4O ra mắt, có thể nghe, nói, nhìn theo thời gian thực"
+    },
+    {
+      "start": 37.56,
+      "end": 41.38,
+      "text": "OpenAI phát hành OAN, mô hình lớn học được cách nghĩ trước rồi mới trả lời"
+    },
+    {
+      "start": 41.38,
+      "end": 45.52,
+      "text": "GPT-4O và Gemini giành qua giành lại ngôi đầu, một tuần đổi chủ 3 lần"
+    },
+    {
+      "start": 45.52,
+      "end": 49.38,
+      "text": "DeepSync V3 ra mắt, tuyên bố chi phí huấn luyện chỉ khoảng 5,6 triệu đô la"
+    },
+    {
+      "start": 49.38,
+      "end": 52.68,
+      "text": "DeepSync A1 mở nguồn, hiệu năng ngang ngửa OpenAI OAN"
+    },
+    {
+      "start": 52.68,
+      "end": 55.32,
+      "text": "A1 lên đỉnh bảng ứng dụng miễn phí app XCO Mỹ"
+    },
+    {
+      "start": 55.32,
+      "end": 58.12,
+      "text": "Nvidia bốc hơi 590 tỷ đô la trong một ngày"
+    },
+    {
+      "start": 58.12,
+      "end": 61.28,
+      "text": "GZOCK 3 lên đỉnh, XAI lần đầu tiên giành ngôi số 1"
+    },
+    {
+      "start": 61.28,
+      "end": 64.94,
+      "text": "Gemini 2.5 PRO lên đỉnh, Google ngồi liền hơn 4 tháng"
+    },
+    {
+      "start": 64.94,
+      "end": 69.1,
+      "text": "Lama 4 bị đón nhận lạnh nhạt, Meta tái cơ cấu đội ngũ, chuyển sang đóng nguồn"
+    },
+    {
+      "start": 69.1,
+      "end": 74.46,
+      "text": "Alibaba mở nguồn quen 3, Kimi K2 mở nguồn, mô hình Trung Quốc bắt đầu dẫn đầu mảng mã nguồn mở"
+    },
+    {
+      "start": 74.46,
+      "end": 77.54,
+      "text": "GPT 5 lên đỉnh, 2 tuần sau bị Gemini giành lại"
+    },
+    {
+      "start": 77.54,
+      "end": 80.4,
+      "text": "Clos Sonic 4.5 lên đỉnh, chỉ ngồi được 4 ngày"
+    },
+    {
+      "start": 80.4,
+      "end": 84.04,
+      "text": "Gemini 3PRO lên đỉnh, OpenAI kéo còi báo động đỏ"
+    },
+    {
+      "start": 84.04,
+      "end": 87.3,
+      "text": "OpenAI khẩn cấp tung ra GPT 5.2 để đối phó"
+    },
+    {
+      "start": 87.3,
+      "end": 90.46,
+      "text": "Cloth Opus 4.6 lên đỉnh, mùi liên gần 8 tháng"
+    },
+    {
+      "start": 90.46,
+      "end": 92.42,
+      "text": "Biden phát hành đậu bao 2.0"
+    },
+    {
+      "start": 92.42,
+      "end": 95.34,
+      "text": "Meta tung ra Muser X-Bag, chia tay mã nguồn mở"
+    },
+    {
+      "start": 95.34,
+      "end": 98.16,
+      "text": "Deep 6P4 ra mắt, Cloth Fable 5 ra mắt"
+    },
+    {
+      "start": 98.16,
+      "end": 99.94,
+      "text": "NTHROPIC tiếp tục dẫn đầu"
+    },
+    {
+      "start": 99.94,
+      "end": 103.88,
+      "text": "Chư Phu mở nguồn GLM 5.2, dành ngôi đầu bảng xếp hạng code from end"
+    },
+    {
+      "start": 103.88,
+      "end": 107.14,
+      "text": "Kimi K3 mở nguồn, mô hình trọng số mở lớn nhất lịch sử"
+    },
+    {
+      "start": 107.14,
+      "end": 109.8,
+      "text": "OpenAI phát hành GPT 6Art Extra"
+    },
+    {
+      "start": 110.34,
+      "end": 115.74,
+      "text": "Gemini 4 Argon trở lại ngôi số 1, mô hình mới của Meta vọt lên hạng 2, top 3 chỉ cách nhau 16 điểm."
+    },
+    {
+      "start": 116.2,
+      "end": 120.82,
+      "text": "Mỗi ngôi sao hôm nay đều từng là một vệt sao băng, tương lai thời đại AI rốt cuộc sẽ đi về đâu."
+    }
+  ],
+  "voice_audio": "C:\\Users\\ADMIN\\Documents\\Default Project\\projects\\audio\\7e1a3014e3e64cb48494b656a23accd4.wav",
+  "status": "done",
+  "output": "C:\\Users\\ADMIN\\Documents\\Default Project\\projects\\1fb39a6815_final.mp4"
+}

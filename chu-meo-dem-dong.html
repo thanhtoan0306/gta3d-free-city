@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chú Mèo Đêm Đông — Trang 01</title>
+<style>
+  :root{
+    --paper:#f7f4ec;
+    --ink:#1b1b1b;
+    --soft:#50504e;
+    --night:#26272b;
+    --skyLow:#747476;
+    --moon:#fffdf4;
+    --dot:#a8a49a;
+    --warm:#e4d6b4;
+    --accent:#8f8b82;
+  }
+  body.color{
+    --paper:#fbf6e9;
+    --ink:#20263a;
+    --soft:#4c5670;
+    --night:#15213d;
+    --skyLow:#43608d;
+    --moon:#ffe7a3;
+    --dot:#8aa0c8;
+    --warm:#ffbf73;
+    --accent:#e25745;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Roboto,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    color:var(--ink);
+    background:#dcd9d0;
+    background-image:radial-gradient(#c6c2b8 1px,transparent 1px);
+    background-size:18px 18px;
+    padding:34px 16px 56px;
+    transition:background-color .5s ease;
+  }
+  .stage{max-width:960px;margin:0 auto}
+
+  .page{
+    position:relative;
+    background:var(--paper);
+    padding:26px 28px 20px;
+    border:1px solid #cfc9bb;
+    box-shadow:0 2px 0 #fff inset,0 18px 45px rgba(30,28,24,.28);
+    transition:background-color .5s ease;
+  }
+  .page::before{
+    content:"";
+    position:absolute;inset:0;
+    pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.012) 0 1px,transparent 1px 4px);
+  }
+
+  .masthead{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+    border-bottom:4px solid var(--ink);
+    padding-bottom:10px;margin-bottom:16px;
+  }
+  .brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .brand h1{margin:0;font-size:30px;font-weight:900;letter-spacing:.04em}
+  .brand .sub{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--soft)}
+  .vol{font-size:13px;font-weight:700;white-space:nowrap}
+
+  .comics{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+  .panel{
+    position:relative;overflow:hidden;
+    border:3px solid var(--ink);
+    background:var(--paper);
+    box-shadow:5px 5px 0 rgba(0,0,0,.11);
+  }
+  .panel svg{display:block;width:100%;height:100%}
+  .p1{grid-column:1/-1;aspect-ratio:1200/580}
+  .p2{grid-column:1/4;aspect-ratio:560/590}
+  .p3{grid-column:4/-1;aspect-ratio:560/590}
+  .p4{grid-column:1/-1;aspect-ratio:1200/460}
+
+  .footer{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    border-top:2px solid var(--ink);
+    margin-top:16px;padding-top:9px;
+    font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--soft);
+  }
+  .footer .num{font-size:22px;font-weight:900;color:var(--ink)}
+
+  .controls{display:flex;justify-content:center;margin-top:20px}
+  button{
+    font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.06em;
+    padding:10px 18px;border:2px solid var(--ink);
+    background:var(--paper);color:var(--ink);cursor:pointer;
+    box-shadow:3px 3px 0 var(--ink);
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  button:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+  button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+
+  /* SVG utilities */
+  .f-paper{fill:var(--paper)} .f-ink{fill:var(--ink)}
+  .f-night{fill:var(--night)} .f-moon{fill:var(--moon)}
+  .f-warm{fill:var(--warm)} .f-soft{fill:var(--soft)}
+  .f-dot{fill:var(--dot)} .f-accent{fill:var(--accent)}
+  .s-ink{stroke:var(--ink);fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .s-moon{stroke:var(--moon);fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .s-soft{stroke:var(--soft);fill:none;stroke-linecap:round}
+  .bubble{fill:var(--paper);stroke:var(--ink);stroke-width:4}
+  .box{fill:var(--paper);stroke:var(--ink);stroke-width:4}
+  .narr,.bub,.sfx,.tiny{font-family:Roboto,"Segoe UI",sans-serif}
+  .narr{font-size:26px;font-weight:700;fill:var(--ink)}
+  .bub{font-size:27px;font-weight:700;fill:var(--ink)}
+  .tiny{font-size:18px;font-weight:700;fill:var(--ink)}
+  .sfx{
+    font-size:56px;font-weight:900;font-style:italic;fill:var(--moon);
+    stroke:var(--ink);stroke-width:7px;stroke-linejoin:round;paint-order:stroke;
+  }
+  .sfx-sm{
+    font-size:28px;font-weight:900;font-style:italic;fill:var(--ink);
+    stroke:var(--paper);stroke-width:5px;stroke-linejoin:round;paint-order:stroke;
+  }
+  .sky-a{stop-color:var(--night)}
+  .sky-b{stop-color:var(--skyLow)}
+  .glow-a{stop-color:var(--warm);stop-opacity:.8}
+  .glow-b{stop-color:var(--warm);stop-opacity:0}
+
+  @media (max-width:640px){
+    body{padding:16px 8px 36px}
+    .page{padding:16px 14px 14px}
+    .brand h1{font-size:22px}
+    .comics{gap:8px}
+    .panel{border-width:2px;box-shadow:3px 3px 0 rgba(0,0,0,.11)}
+    .footer span:last-child{display:none}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;border:0}
+    .controls{display:none}
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <article class="page" aria-label="Trang manga Chú mèo đêm đông">
+
+    <header class="masthead">
+      <div class="brand">
+        <h1>CHÚ MÈO ĐÊM ĐÔNG</h1>
+        <span class="sub">một đêm tuyết rơi</span>
+      </div>
+      <span class="vol">Tập 01 · Trang 01</span>
+    </header>
+
+    <div class="comics">
+
+      <!-- Ô 1: mái nhà dưới trăng -->
+      <section class="panel p1">
+        <svg viewBox="0 0 1200 580" role="img" aria-label="Chú mèo ngồi trên mái nhà, dưới ánh trăng đêm đông">
+          <defs>
+            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" class="sky-a"/><stop offset="1" class="sky-b"/>
+            </linearGradient>
+            <pattern id="ht1" width="9" height="9" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.5" class="f-dot"/>
+            </pattern>
+            <clipPath id="clip1"><rect width="1200" height="580"/></clipPath>
+          </defs>
+          <g clip-path="url(#clip1)">
+            <rect width="1200" height="580" fill="url(#sky1)"/>
+            <rect width="1200" height="580" fill="url(#ht1)" opacity=".28"/>
+
+            <!-- sao -->
+            <g class="f-moon" opacity=".9">
+              <circle cx="120" cy="90" r="3"/><circle cx="210" cy="180" r="2"/>
+              <circle cx="300" cy="70" r="3"/><circle cx="430" cy="150" r="2"/>
+              <circle cx="560" cy="60" r="2.5"/><circle cx="690" cy="130" r="2"/>
+              <circle cx="820" cy="70" r="3"/><circle cx="900" cy="200" r="2"/>
+              <circle cx="1120" cy="250" r="2.5"/><circle cx="1160" cy="80" r="2"/>
+              <circle cx="60" cy="260" r="2"/><circle cx="480" cy="240" r="2"/>
+            </g>
+            <g class="s-moon" stroke-width="2" opacity=".75">
+              <path d="M340 110 v14 M333 117 h14"/>
+              <path d="M740 190 v12 M734 196 h12"/>
+              <path d="M1080 160 v14 M1073 167 h14"/>
+            </g>
+
+            <!-- trăng lưỡi liềm -->
+            <circle cx="1010" cy="122" r="72" class="f-moon"/>
+            <circle cx="1042" cy="98" r="68" class="f-night"/>
+            <circle cx="985" cy="140" r="6" class="f-dot" opacity=".5"/>
+            <circle cx="1000" cy="160" r="3" class="f-dot" opacity=".5"/>
+
+            <!-- thành phố phía xa -->
+            <path class="f-night" d="M0 430 L0 350 L70 350 L70 300 L150 300 L150 365 L230 365 L230 320 L300 320 L300 390 L390 390 L390 340 L470 340 L470 400 L560 400 L560 330 L650 330 L650 395 L740 395 L740 350 L820 350 L820 420 L920 420 L920 360 L1010 360 L1010 410 L1100 410 L1100 340 L1200 340 L1200 430 Z"/>
+            <g class="f-moon" opacity=".72">
+              <rect x="88" y="322" width="10" height="14"/><rect x="116" y="322" width="10" height="14"/>
+              <rect x="252" y="342" width="10" height="14"/><rect x="278" y="342" width="10" height="14"/>
+              <rect x="414" y="358" width="10" height="14"/><rect x="586" y="352" width="10" height="14"/>
+              <rect x="614" y="352" width="10" height="14"/><rect x="772" y="370" width="10" height="14"/>
+              <rect x="946" y="382" width="10" height="14"/><rect x="1124" y="362" width="10" height="14"/>
+              <rect x="1150" y="362" width="10" height="14"/>
+            </g>
+
+            <!-- mái ngói -->
+            <path class="f-night" d="M-20 522 L1220 470 L1220 600 L-20 600 Z"/>
+            <path class="s-ink" stroke-width="5" d="M-20 522 L1220 470"/>
+            <g class="s-ink" stroke-width="2" opacity=".55">
+              <path d="M110 518 L92 590"/><path d="M250 515 L236 590"/>
+              <path d="M390 511 L380 590"/><path d="M530 507 L524 590"/>
+              <path d="M670 503 L668 590"/><path d="M810 499 L812 590"/>
+              <path d="M950 494 L956 590"/><path d="M1090 489 L1100 590"/>
+            </g>
+
+            <!-- chú mèo -->
+            <g>
+              <path class="s-ink" stroke-width="19" d="M850 480 C922 502 952 452 916 410 C896 386 866 394 866 420"/>
+              <path class="f-ink" d="M755 486 C742 430 756 388 800 382 C845 376 866 418 852 486 Z"/>
+              <path class="f-ink" d="M766 348 L754 304 L794 334 Z"/>
+              <path class="f-ink" d="M834 348 L846 304 L806 334 Z"/>
+              <path class="f-warm" d="M768 342 L762 318 L786 337 Z"/>
+              <path class="f-warm" d="M832 342 L838 318 L814 337 Z"/>
+              <ellipse cx="800" cy="372" rx="47" ry="40" class="f-ink"/>
+              <ellipse cx="784" cy="372" rx="8" ry="11" class="f-moon"/>
+              <ellipse cx="816" cy="372" rx="8" ry="11" class="f-moon"/>
+              <path class="f-moon" d="M795 389 L805 389 L800 395 Z"/>
+              <g class="s-moon" stroke-width="2">
+                <path d="M772 382 L736 374"/><path d="M772 391 L733 393"/>
+                <path d="M828 382 L864 374"/><path d="M828 391 L867 393"/>
+              </g>
+              <path class="f-accent" stroke="var(--ink)" stroke-width="2" d="M763 405 Q800 422 838 404 L842 419 Q800 437 759 418 Z"/>
+              <path class="f-accent" stroke="var(--ink)" stroke-width="2" d="M836 410 Q880 400 896 426 L878 431 Q859 415 834 423 Z"/>
+              <ellipse cx="780" cy="486" rx="14" ry="7" class="f-ink"/>
+              <ellipse cx="820" cy="486" rx="14" ry="7" class="f-ink"/>
+            </g>
+
+            <!-- tuyết rơi -->
+            <g class="f-moon" opacity=".9">
+              <circle cx="90" cy="430" r="4"/><circle cx="160" cy="490" r="3"/>
+              <circle cx="260" cy="450" r="4"/><circle cx="340" cy="520" r="3"/>
+              <circle cx="430" cy="470" r="4"/><circle cx="520" cy="530" r="3"/>
+              <circle cx="620" cy="455" r="4"/><circle cx="700" cy="510" r="3"/>
+              <circle cx="910" cy="470" r="4"/><circle cx="980" cy="530" r="3"/>
+              <circle cx="1060" cy="440" r="4"/><circle cx="1150" cy="500" r="3"/>
+              <circle cx="720" cy="250" r="3"/><circle cx="880" cy="290" r="3"/>
+            </g>
+
+            <!-- hộp thoại -->
+            <rect x="46" y="44" width="398" height="84" class="box"/>
+            <text x="66" y="82" class="narr">Đêm đông. Thành phố đã ngủ,</text>
+            <text x="66" y="113" class="narr">chỉ còn trăng với tuyết.</text>
+
+            <text x="1050" y="300" class="sfx" transform="rotate(-8 1050 300)">PHÙ...</text>
+          </g>
+        </svg>
+      </section>
+
+      <!-- Ô 2: cận mặt chú mèo -->
+      <section class="panel p2">
+        <svg viewBox="0 0 560 590" role="img" aria-label="Cận cảnh gương mặt chú mèo với đôi mắt tròn">
+          <defs>
+            <pattern id="ht2" width="8" height="8" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.5" class="f-dot"/>
+            </pattern>
+            <clipPath id="faceClip">
+              <path d="M84 250 C62 112 152 62 280 62 C408 62 498 112 476 250 C466 384 388 474 280 474 C172 474 94 384 84 250 Z"/>
+            </clipPath>
+          </defs>
+          <rect width="560" height="590" class="f-night"/>
+          <rect width="560" height="590" fill="url(#ht2)" opacity=".3"/>
+
+          <!-- tai -->
+          <path class="f-paper" stroke="var(--ink)" stroke-width="6" d="M118 158 L92 22 L208 106 Z"/>
+          <path class="f-paper" stroke="var(--ink)" stroke-width="6" d="M442 158 L468 22 L352 106 Z"/>
+          <path class="f-warm" d="M132 146 L112 52 L190 112 Z"/>
+          <path class="f-warm" d="M428 146 L448 52 L370 112 Z"/>
+
+          <!-- mặt -->
+          <path class="f-paper" stroke="var(--ink)" stroke-width="6" d="M84 250 C62 112 152 62 280 62 C408 62 498 112 476 250 C466 384 388 474 280 474 C172 474 94 384 84 250 Z"/>
+          <g clip-path="url(#faceClip)">
+            <rect x="80" y="300" width="400" height="180" fill="url(#ht2)" opacity=".45"/>
+          </g>
+
+          <!-- mắt -->
+          <ellipse cx="198" cy="284" rx="46" ry="61" class="f-ink"/>
+          <ellipse cx="362" cy="284" rx="46" ry="61" class="f-ink"/>
+          <ellipse cx="198" cy="290" rx="24" ry="40" class="f-moon"/>
+          <ellipse cx="362" cy="290" rx="24" ry="40" class="f-moon"/>
+          <ellipse cx="198" cy="300" rx="13" ry="25" class="f-ink"/>
+          <ellipse cx="362" cy="300" rx="13" ry="25" class="f-ink"/>
+          <circle cx="188" cy="268" r="8" class="f-moon"/>
+          <circle cx="352" cy="268" r="8" class="f-moon"/>
+          <path class="s-ink" stroke-width="5" d="M152 226 Q198 210 244 226 M316 226 Q362 210 408 226"/>
+
+          <!-- mũi, miệng, râu -->
+          <path class="f-accent" stroke="var(--ink)" stroke-width="3" d="M267 360 L293 360 L280 375 Z"/>
+          <path class="s-ink" stroke-width="4" d="M280 375 Q266 392 250 382 M280 375 Q294 392 310 382"/>
+          <g class="s-ink" stroke-width="4">
+            <path d="M176 366 L112 352"/><path d="M174 382 L106 386"/><path d="M180 398 L118 416"/>
+            <path d="M384 366 L448 352"/><path d="M386 382 L454 386"/><path d="M380 398 L442 416"/>
+          </g>
+
+          <!-- tuyết bám trên đầu -->
+          <g class="f-moon"><circle cx="250" cy="100" r="4"/><circle cx="316" cy="82" r="3"/></g>
+
+          <!-- bọt thoại -->
+          <ellipse cx="416" cy="106" rx="130" ry="69" class="bubble"/>
+          <path class="bubble" d="M334 156 Q296 190 266 198 Q304 168 318 142 Z"/>
+          <text x="416" y="101" class="bub" text-anchor="middle"><tspan x="416">Trời ơi,</tspan><tspan x="416" dy="34">lạnh quá!</tspan></text>
+        </svg>
+      </section>
+
+      <!-- Ô 3: dấu chân trong tuyết -->
+      <section class="panel p3">
+        <svg viewBox="0 0 560 590" role="img" aria-label="Dấu chân mèo trên tuyết dẫn tới chiếc đèn lồng phát sáng">
+          <defs>
+            <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" class="sky-a"/><stop offset="1" class="sky-b"/>
+            </linearGradient>
+            <radialGradient id="glow3">
+              <stop offset="0" class="glow-a"/><stop offset="1" class="glow-b"/>
+            </radialGradient>
+            <pattern id="ht3" width="8" height="8" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.4" class="f-dot"/>
+            </pattern>
+            <g id="paw">
+              <ellipse cx="0" cy="0" rx="18" ry="15" class="f-ink"/>
+              <circle cx="-23" cy="-18" r="7" class="f-ink"/>
+              <circle cx="-6" cy="-27" r="7" class="f-ink"/>
+              <circle cx="13" cy="-22" r="7" class="f-ink"/>
+            </g>
+          </defs>
+
+          <rect width="560" height="590" fill="url(#sky3)"/>
+          <rect width="560" height="590" fill="url(#ht3)" opacity=".24"/>
+
+          <!-- cành cây và đèn lồng -->
+          <path class="s-ink" stroke-width="13" d="M-20 58 Q190 18 390 78"/>
+          <path class="s-ink" stroke-width="6" d="M170 34 Q210 64 240 96 M300 50 Q330 24 356 18"/>
+          <path class="s-ink" stroke-width="3" d="M300 60 L300 116"/>
+          <circle cx="300" cy="186" r="132" fill="url(#glow3)"/>
+          <rect x="270" y="112" width="60" height="12" rx="3" class="f-ink"/>
+          <ellipse cx="300" cy="186" rx="58" ry="70" class="f-warm" stroke="var(--ink)" stroke-width="4"/>
+          <g class="s-ink" stroke-width="2" opacity=".65">
+            <path d="M270 140 Q300 150 330 140"/><path d="M256 186 Q300 198 344 186"/>
+            <path d="M270 232 Q300 222 330 232"/><path d="M300 118 L300 254"/>
+          </g>
+          <rect x="272" y="252" width="56" height="11" rx="3" class="f-ink"/>
+          <path class="s-ink" stroke-width="2" d="M300 263 L300 284"/>
+          <path class="f-moon" d="M300 158 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4 Z"/>
+
+          <!-- mặt tuyết -->
+          <path class="f-paper" stroke="var(--ink)" stroke-width="4" d="M-10 418 Q280 386 570 418 L570 600 L-10 600 Z"/>
+          <path fill="url(#ht3)" opacity=".5" d="M-10 452 Q280 420 570 452 L570 600 L-10 600 Z"/>
+
+          <!-- dấu chân -->
+          <use href="#paw" transform="translate(104 548) scale(1.3) rotate(-8)"/>
+          <use href="#paw" transform="translate(192 512) scale(1.1) rotate(-6)"/>
+          <use href="#paw" transform="translate(264 480) scale(.9) rotate(-4)"/>
+          <use href="#paw" transform="translate(326 452) scale(.7) rotate(-3)"/>
+          <use href="#paw" transform="translate(376 430) scale(.5) rotate(-2)"/>
+
+          <text x="386" y="276" class="sfx-sm" transform="rotate(-9 386 276)">lạch cạch...</text>
+
+          <!-- bọt thoại -->
+          <ellipse cx="136" cy="112" rx="126" ry="66" class="bubble"/>
+          <path class="bubble" d="M204 162 Q244 194 278 202 Q242 174 228 148 Z"/>
+          <text x="136" y="108" class="bub" text-anchor="middle"><tspan x="136">Kìa...</tspan><tspan x="136" dy="34">ánh sáng!</tspan></text>
+        </svg>
+      </section>
+
+      <!-- Ô 4: bên cửa sổ ấm áp -->
+      <section class="panel p4">
+        <svg viewBox="0 0 1200 460" role="img" aria-label="Chú mèo cuộn tròn bên cửa sổ ấm áp, có tách trà nóng">
+          <defs>
+            <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" class="sky-a"/><stop offset="1" class="sky-b"/>
+            </linearGradient>
+            <pattern id="ht4" width="8" height="8" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1.4" class="f-dot"/>
+            </pattern>
+            <clipPath id="winClip"><rect x="92" y="42" width="506" height="328"/></clipPath>
+          </defs>
+
+          <rect width="1200" height="460" class="f-paper"/>
+          <rect width="1200" height="460" fill="url(#ht4)" opacity=".13"/>
+
+          <!-- cửa sổ -->
+          <rect x="88" y="38" width="514" height="336" class="f-night" stroke="var(--ink)" stroke-width="6"/>
+          <g clip-path="url(#winClip)">
+            <rect x="92" y="42" width="506" height="328" fill="url(#sky4)"/>
+            <rect x="92" y="42" width="506" height="328" fill="url(#ht4)" opacity=".28"/>
+            <circle cx="500" cy="104" r="42" class="f-moon"/>
+            <circle cx="524" cy="88" r="40" class="f-night"/>
+            <g class="f-moon"><circle cx="160" cy="100" r="2.5"/><circle cx="250" cy="140" r="2"/><circle cx="360" cy="90" r="2.5"/></g>
+            <path class="f-night" d="M92 310 L92 258 L150 258 L150 226 L214 226 L214 274 L290 274 L290 240 L360 240 L360 292 L430 292 L430 262 L500 262 L500 310 Z"/>
+          </g>
+          <path class="s-ink" stroke-width="11" d="M345 40 L345 372 M90 206 L600 206"/>
+
+          <!-- rèm -->
+          <path class="f-warm" stroke="var(--ink)" stroke-width="4" d="M62 26 L152 26 Q128 148 152 306 L62 330 Z"/>
+          <path class="f-warm" stroke="var(--ink)" stroke-width="4" d="M628 26 L538 26 Q562 148 538 306 L628 330 Z"/>
+          <g class="s-ink" stroke-width="2" opacity=".5"><path d="M96 40 Q82 170 100 302"/><path d="M594 40 Q608 170 590 302"/></g>
+
+          <!-- bậu cửa -->
+          <rect x="48" y="366" width="1104" height="32" class="f-paper" stroke="var(--ink)" stroke-width="5"/>
+
+          <!-- mèo cuộn tròn -->
+          <path class="s-ink" stroke-width="24" d="M968 336 C1010 378 902 396 838 362"/>
+          <ellipse cx="842" cy="326" rx="158" ry="72" class="f-ink"/>
+          <circle cx="694" cy="302" r="57" class="f-ink"/>
+          <path class="f-ink" d="M660 266 L650 224 L692 254 Z"/>
+          <path class="f-ink" d="M728 266 L738 224 L696 254 Z"/>
+          <g class="s-moon" stroke-width="4">
+            <path d="M672 298 Q684 310 696 298"/>
+            <path d="M704 298 Q716 310 728 298"/>
+          </g>
+          <path class="f-moon" d="M690 316 L700 316 L695 322 Z"/>
+          <text x="770" y="250" class="f-moon" style="font-size:26px;font-weight:900;font-family:Roboto,'Segoe UI',sans-serif">z z z</text>
+
+          <!-- tách trà -->
+          <path class="f-paper" stroke="var(--ink)" stroke-width="4" d="M1030 306 L1090 306 L1082 350 Q1060 360 1038 350 Z"/>
+          <ellipse cx="1060" cy="306" rx="30" ry="9" class="f-warm" stroke="var(--ink)" stroke-width="4"/>
+          <path class="s-ink" stroke-width="4" d="M1090 318 Q1116 316 1112 334 Q1108 348 1086 342"/>
+          <g class="s-soft" stroke-width="3" opacity=".8">
+            <path d="M1046 288 Q1034 272 1048 258 Q1060 246 1048 232"/>
+            <path d="M1074 288 Q1086 272 1072 258 Q1060 246 1072 232"/>
+          </g>
+
+          <!-- bọt thoại và tiếng meo -->
+          <ellipse cx="834" cy="136" rx="182" ry="68" class="bubble"/>
+          <path class="bubble" d="M762 194 Q728 222 706 234 Q742 206 750 180 Z"/>
+          <text x="834" y="130" class="bub" text-anchor="middle">Ở đây... ấm rồi.</text>
+          <text x="500" y="336" class="sfx-sm" transform="rotate(-7 500 336)">meo...</text>
+
+          <rect x="806" y="404" width="352" height="42" class="box" stroke-width="3"/>
+          <text x="822" y="433" style="font-family:Roboto,'Segoe UI',sans-serif;font-size:20px;font-weight:700;fill:var(--ink)">Và đêm đông bỗng dịu đi.</text>
+        </svg>
+      </section>
+
+    </div>
+
+    <footer class="footer">
+      <span class="num">01</span>
+      <span>· Hết tập 1 ·</span>
+      <span>Hẹn gặp lại ở trang 02</span>
+    </footer>
+  </article>
+
+  <div class="controls">
+    <button id="mode" type="button" aria-pressed="false">Xem bản màu</button>
+  </div>
+</main>
+
+<script>
+  const btn = document.getElementById('mode');
+  btn.addEventListener('click', () => {
+    const on = document.body.classList.toggle('color');
+    btn.textContent = on ? 'Xem bản trắng đen' : 'Xem bản màu';
+    btn.setAttribute('aria-pressed', String(on));
+  });
+</script>
+</body>
+</html>

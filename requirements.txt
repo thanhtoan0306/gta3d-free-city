@@ -1,0 +1,6 @@
+# Everything runs on the local machine; no hosted AI APIs.
+faster-whisper>=1.1
+vieneu==3.8.5
+imageio-ffmpeg>=0.6
+numpy>=1.26
+soundfile>=0.12

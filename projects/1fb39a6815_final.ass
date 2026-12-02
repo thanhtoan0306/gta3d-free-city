@@ -1,0 +1,50 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Roboto,38,&H00FFFFFF,&H0000FFFF,&HCC050810,&H96050A12,1,0,0,0,100,100,0,0,1,3,1,2,64,64,130,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:05.00,Default,,0,0,0,,{\an8\fs31\c&H77F0D0&\b1}Smoke test
+Dialogue: 0,0:00:00.00,0:00:04.30,Default,,0,0,0,,Thật, thật khó tin. Chỉ trong 4 năm, ngôi số 1 của AI đã đổi chủ 16 lần.
+Dialogue: 0,0:00:04.82,0:00:07.18,Default,,0,0,0,,ChatGPT ra mắt, 2 tháng đạt 100 triệu người dùng.
+Dialogue: 0,0:00:07.60,0:00:10.46,Default,,0,0,0,,Google vội vã tung ra bát, hiệu quả kém, cổ phiếu lao dốc.
+Dialogue: 0,0:00:11.00,0:00:13.78,Default,,0,0,0,,GPT-4 ra mắt, trong nước Trung Quốc dấy lên cuộc chiến trăm mô hình.
+Dialogue: 0,0:00:14.24,0:00:17.20,Default,,0,0,0,,Văn tâm nhất ngôn, thông nghĩa thiên vấn, ChatGLM lần lượt trình làng.
+Dialogue: 0,0:00:17.68,0:00:20.30,Default,,0,0,0,,Meta mở nguồn Lama 2, cho phép dùng thương mại miễn phí.
+Dialogue: 0,0:00:20.74,0:00:23.14,Default,,0,0,0,,Kimmy ra mắt, chủ lực là văn bản dài 200.000 chữ.
+Dialogue: 0,0:00:23.70,0:00:26.20,Default,,0,0,0,,Gemini ra mắt, Google đối đầu trực diện GPT-4.
+Dialogue: 0,0:00:26.20,0:00:29.60,Default,,0,0,0,,Cloud 3 Opus lần đầu tiên đẩy GPT-4 khỏi ngôi số 1
+Dialogue: 0,0:00:29.60,0:00:32.40,Default,,0,0,0,,DeepSync V2 hạ giá xuống còn 1 tệ mỗi triệu token
+Dialogue: 0,0:00:32.40,0:00:33.86,Default,,0,0,0,,Cuộc chiến giá trong nước bùng nổ
+Dialogue: 0,0:00:33.86,0:00:37.56,Default,,0,0,0,,GPT-4O ra mắt, có thể nghe, nói, nhìn theo thời gian thực
+Dialogue: 0,0:00:37.56,0:00:41.38,Default,,0,0,0,,OpenAI phát hành OAN, mô hình lớn học được cách nghĩ trước rồi mới trả lời
+Dialogue: 0,0:00:41.38,0:00:45.52,Default,,0,0,0,,GPT-4O và Gemini giành qua giành lại ngôi đầu, một tuần đổi chủ 3 lần
+Dialogue: 0,0:00:45.52,0:00:49.38,Default,,0,0,0,,DeepSync V3 ra mắt, tuyên bố chi phí huấn luyện chỉ khoảng 5,6 triệu đô la
+Dialogue: 0,0:00:49.38,0:00:52.68,Default,,0,0,0,,DeepSync A1 mở nguồn, hiệu năng ngang ngửa OpenAI OAN
+Dialogue: 0,0:00:52.68,0:00:55.32,Default,,0,0,0,,A1 lên đỉnh bảng ứng dụng miễn phí app XCO Mỹ
+Dialogue: 0,0:00:55.32,0:00:58.12,Default,,0,0,0,,Nvidia bốc hơi 590 tỷ đô la trong một ngày
+Dialogue: 0,0:00:58.12,0:01:01.28,Default,,0,0,0,,GZOCK 3 lên đỉnh, XAI lần đầu tiên giành ngôi số 1
+Dialogue: 0,0:01:01.28,0:01:04.94,Default,,0,0,0,,Gemini 2.5 PRO lên đỉnh, Google ngồi liền hơn 4 tháng
+Dialogue: 0,0:01:04.94,0:01:09.10,Default,,0,0,0,,Lama 4 bị đón nhận lạnh nhạt, Meta tái cơ cấu đội ngũ, chuyển sang đóng nguồn
+Dialogue: 0,0:01:09.10,0:01:14.46,Default,,0,0,0,,Alibaba mở nguồn quen 3, Kimi K2 mở nguồn, mô hình Trung Quốc bắt đầu dẫn đầu mảng mã…
+Dialogue: 0,0:01:14.46,0:01:17.54,Default,,0,0,0,,GPT 5 lên đỉnh, 2 tuần sau bị Gemini giành lại
+Dialogue: 0,0:01:17.54,0:01:20.40,Default,,0,0,0,,Clos Sonic 4.5 lên đỉnh, chỉ ngồi được 4 ngày
+Dialogue: 0,0:01:20.40,0:01:24.04,Default,,0,0,0,,Gemini 3PRO lên đỉnh, OpenAI kéo còi báo động đỏ
+Dialogue: 0,0:01:24.04,0:01:27.30,Default,,0,0,0,,OpenAI khẩn cấp tung ra GPT 5.2 để đối phó
+Dialogue: 0,0:01:27.30,0:01:30.46,Default,,0,0,0,,Cloth Opus 4.6 lên đỉnh, mùi liên gần 8 tháng
+Dialogue: 0,0:01:30.46,0:01:32.42,Default,,0,0,0,,Biden phát hành đậu bao 2.0
+Dialogue: 0,0:01:32.42,0:01:35.34,Default,,0,0,0,,Meta tung ra Muser X-Bag, chia tay mã nguồn mở
+Dialogue: 0,0:01:35.34,0:01:38.16,Default,,0,0,0,,Deep 6P4 ra mắt, Cloth Fable 5 ra mắt
+Dialogue: 0,0:01:38.16,0:01:39.94,Default,,0,0,0,,NTHROPIC tiếp tục dẫn đầu
+Dialogue: 0,0:01:39.94,0:01:43.88,Default,,0,0,0,,Chư Phu mở nguồn GLM 5.2, dành ngôi đầu bảng xếp hạng code from end
+Dialogue: 0,0:01:43.88,0:01:47.14,Default,,0,0,0,,Kimi K3 mở nguồn, mô hình trọng số mở lớn nhất lịch sử
+Dialogue: 0,0:01:47.14,0:01:49.80,Default,,0,0,0,,OpenAI phát hành GPT 6Art Extra
+Dialogue: 0,0:01:50.34,0:01:55.74,Default,,0,0,0,,Gemini 4 Argon trở lại ngôi số 1, mô hình mới của Meta vọt lên hạng 2, top 3 chỉ cách…
+Dialogue: 0,0:01:56.20,0:02:00.82,Default,,0,0,0,,Mỗi ngôi sao hôm nay đều từng là một vệt sao băng, tương lai thời đại AI rốt cuộc sẽ đi…

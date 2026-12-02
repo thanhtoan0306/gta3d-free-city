@@ -1,0 +1,1707 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NEON CITY — GTA-style 3D demo</title>
+<style>
+  :root {
+    --gold: #ffcf4d;
+    --gold-dim: #c9a02f;
+    --night: #070a10;
+    --panel: rgba(9, 13, 20, .82);
+    --line: rgba(255, 255, 255, .13);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); }
+  body {
+    font-family: Roboto, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: #eef3f8;
+    -webkit-user-select: none; user-select: none;
+  }
+  #app { position: fixed; inset: 0; }
+  #app canvas { display: block; width: 100%; height: 100%; }
+
+  .hidden { opacity: 0 !important; pointer-events: none !important; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; transition: opacity .5s; }
+
+  .money { position: absolute; top: 20px; left: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .money .cash {
+    font-size: 30px; font-weight: 700; letter-spacing: .02em;
+    color: #d6f5c8; text-shadow: 0 2px 10px rgba(0,0,0,.85), 0 0 22px rgba(120,255,140,.18);
+    font-style: italic;
+  }
+  .money .cash span { font-size: 16px; color: #8fd08a; margin-right: 2px; }
+  .money .row { display: flex; align-items: center; gap: 8px; }
+  .money .lbl { font-size: 10px; letter-spacing: .18em; color: #9fb0c2; }
+  .hpbar { width: 150px; height: 9px; border-radius: 5px; background: rgba(255,255,255,.13); overflow: hidden; box-shadow: inset 0 0 6px rgba(0,0,0,.6); }
+  .hpbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #4dd06b, #a6f06a); transition: width .25s; }
+  .stars { font-size: 15px; letter-spacing: 3px; color: #4a5666; }
+  .stars b { color: var(--gold); font-weight: 400; text-shadow: 0 0 10px rgba(255,207,77,.6); }
+
+  .mission {
+    position: absolute; top: 20px; right: 22px; width: 236px;
+    background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--gold);
+    border-radius: 4px; padding: 11px 13px; backdrop-filter: blur(6px);
+  }
+  .mission h4 { margin: 0 0 6px; font-size: 10px; letter-spacing: .22em; color: var(--gold); font-weight: 700; }
+  .mission p { margin: 0; font-size: 12.5px; line-height: 1.5; color: #d5e0ea; }
+  .mission .dist { margin-top: 7px; font-size: 11px; color: #8fa1b3; letter-spacing: .06em; }
+
+  .minimap-wrap { position: absolute; right: 22px; bottom: 22px; width: 186px; height: 186px; }
+  .minimap-wrap canvas { width: 100%; height: 100%; border-radius: 50%; border: 2px solid rgba(255,255,255,.22); box-shadow: 0 10px 30px rgba(0,0,0,.6), inset 0 0 30px rgba(0,0,0,.5); background: #0d131b; }
+  .compass {
+    position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--gold);
+    text-shadow: 0 1px 4px #000;
+  }
+
+  .speedo { position: absolute; right: 24px; bottom: 222px; text-align: right; opacity: 0; transition: opacity .3s; }
+  .speedo.on { opacity: 1; }
+  .speedo b { font-size: 40px; font-weight: 700; font-style: italic; line-height: 1; text-shadow: 0 4px 18px rgba(0,0,0,.8); }
+  .speedo span { font-size: 10px; letter-spacing: .28em; color: var(--gold); margin-left: 6px; }
+
+  .prompt {
+    position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%);
+    background: rgba(8,12,18,.88); border: 1px solid rgba(255,207,77,.5);
+    border-radius: 6px; padding: 9px 18px; font-size: 12.5px; letter-spacing: .1em;
+    color: #ffe6ac; opacity: 0; transition: opacity .18s;
+  }
+  .prompt.on { opacity: 1; }
+  .prompt kbd { background: #ffcf4d; color: #171008; border-radius: 4px; padding: 1px 7px; font: inherit; font-weight: 700; margin-right: 6px; }
+
+  .hint { position: absolute; left: 22px; bottom: 22px; font-size: 11px; color: #8996a5; line-height: 1.9; letter-spacing: .03em; }
+  .hint kbd { display: inline-block; padding: 1px 6px; border: 1px solid #6d7b8a; border-radius: 4px; color: #e8eef4; font: inherit; font-size: 10px; }
+
+  .toast {
+    position: absolute; left: 50%; top: 15%; transform: translate(-50%, -8px);
+    background: var(--panel); border: 1px solid rgba(255,207,77,.45); border-radius: 6px;
+    padding: 10px 18px; font-size: 12px; letter-spacing: .08em; color: #ffe7b3;
+    opacity: 0; transition: all .3s; white-space: nowrap;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- INTRO ---------- */
+  #intro {
+    position: fixed; inset: 0; display: grid; place-items: center; z-index: 10;
+    background: radial-gradient(circle at 50% 45%, rgba(10,16,26,.55), rgba(4,6,10,.94) 70%);
+    transition: opacity .6s;
+  }
+  #intro .panel { width: min(560px, 90vw); text-align: center; padding: 8px 10px; }
+  #intro h1 {
+    margin: 0; font-size: clamp(44px, 9vw, 82px); line-height: .95; letter-spacing: -.02em;
+    font-weight: 800; font-style: italic;
+    background: linear-gradient(180deg, #fff6d5 10%, #ffc73d 55%, #b8781a 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 6px 26px rgba(255,180,40,.3));
+  }
+  #intro .sub { margin: 6px 0 26px; font-size: 11.5px; letter-spacing: .34em; color: #93a3b6; text-transform: uppercase; }
+  #intro .ctrl {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 9px 22px; text-align: left;
+    margin: 0 auto 26px; padding: 18px 22px; max-width: 470px;
+    background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 8px;
+    font-size: 12px; color: #bac8d6;
+  }
+  #intro .ctrl div { display: flex; align-items: center; gap: 9px; }
+  #intro .ctrl kbd {
+    min-width: 46px; text-align: center; padding: 3px 6px; font: inherit; font-size: 10.5px; font-weight: 700;
+    background: #1a2331; border: 1px solid #3a4757; border-bottom-width: 2px; border-radius: 4px; color: #eaf2fa;
+  }
+  .progress { width: 260px; height: 3px; margin: 0 auto 10px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; }
+  .progress i { display: block; width: 0%; height: 100%; background: linear-gradient(90deg, #ffb02e, #ffe9a8); transition: width .3s; }
+  #status { font-size: 11px; color: #7e8c9c; letter-spacing: .1em; margin-bottom: 22px; height: 14px; }
+  #startBtn {
+    padding: 13px 46px; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .22em;
+    color: #171008; background: linear-gradient(180deg, #ffd75e, #f0aa1e);
+    border: 0; border-radius: 5px; cursor: pointer; transition: transform .15s, box-shadow .15s, opacity .3s;
+    box-shadow: 0 10px 30px rgba(240,170,30,.28);
+  }
+  #startBtn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 38px rgba(240,170,30,.42); }
+  #startBtn:disabled { opacity: .35; cursor: default; box-shadow: none; }
+  .credits { margin-top: 20px; font-size: 10.5px; color: #5d6b7b; line-height: 1.7; }
+  .credits b { color: #8494a6; font-weight: 500; }
+
+  @media (max-width: 640px) {
+    .minimap-wrap { width: 132px; height: 132px; }
+    .money .cash { font-size: 22px; }
+    .mission { width: 170px; }
+    .hint { display: none; }
+    #intro .ctrl { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- ================= HUD ================= -->
+<div id="hud" class="hidden">
+  <div class="money">
+    <div class="cash"><span>$</span><i id="money">3.450</i></div>
+    <div class="row"><span class="lbl">MÁU</span><div class="hpbar"><i id="hpbar"></i></div></div>
+    <div class="stars" id="stars"></div>
+  </div>
+
+  <div class="mission">
+    <h4>● NHIỆM VỤ</h4>
+    <p id="missionText">Tìm chiếc xe màu đỏ đang đỗ trên đường vành đai.</p>
+    <div class="dist" id="missionDist">—</div>
+  </div>
+
+  <div class="speedo" id="speedo"><b id="speedVal">0</b><span>KM/H</span></div>
+
+  <div class="minimap-wrap">
+    <canvas id="minimap" width="320" height="320"></canvas>
+    <div class="compass">N</div>
+  </div>
+
+  <div class="prompt" id="prompt"><kbd>F</kbd><span id="promptText">LÊN XE</span></div>
+
+  <div class="hint">
+    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> di chuyển &nbsp;·&nbsp; <kbd>SHIFT</kbd> chạy nhanh &nbsp;·&nbsp; <kbd>SPACE</kbd> nhảy<br>
+    <kbd>F</kbd> lên / xuống xe &nbsp;·&nbsp; kéo chuột để xoay camera &nbsp;·&nbsp; cuộn chuột để zoom
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- ================= INTRO ================= -->
+<div id="intro">
+  <div class="panel">
+    <h1>NEON CITY</h1>
+    <p class="sub">Open-world street demo · three.js</p>
+
+    <div class="ctrl">
+      <div><kbd>W A S D</kbd> Di chuyển / lái xe</div>
+      <div><kbd>SHIFT</kbd> Chạy nhanh</div>
+      <div><kbd>F</kbd> Lên / xuống xe</div>
+      <div><kbd>SPACE</kbd> Nhảy</div>
+      <div><kbd>CHUỘT</kbd> Xoay camera</div>
+      <div><kbd>WHEEL</kbd> Zoom</div>
+    </div>
+
+    <div class="progress"><i id="bar"></i></div>
+    <div id="status">Đang tải thành phố…</div>
+    <button id="startBtn" disabled>BẮT ĐẦU</button>
+
+    <p class="credits">
+      Nhân vật: <b>Soldier.glb</b> (Mixamo, three.js examples) · Xe: <b>ToyCar.glb</b> (CC0, Khronos glTF Sample Assets)<br>
+      Thành phố, đường sá và bầu trời được sinh tự động bằng three.js
+    </p>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+
+/* =========================================================
+   1. CẤU HÌNH & TIỆN ÍCH
+   ========================================================= */
+const CFG = { N: 5, block: 54, road: 16 };
+CFG.cell = CFG.block + CFG.road;        // 70
+CFG.half = (CFG.N * CFG.cell) / 2;      // 175
+CFG.humanH = 1.82;                      // chiều cao nhân vật (m)
+CFG.carLen = 4.3;                       // chiều dài xe (m)
+const HUMAN_YAW = Math.PI;              // model Soldier quay mặt về -Z nên cần xoay 180°
+
+const URL_MODELS = {
+  human: 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Soldier.glb',
+  car: 'https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/ToyCar/glTF-Binary/ToyCar.glb',
+};
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(rand(a, b + 1));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const damp = (cur, target, lambda, dt) => THREE.MathUtils.damp(cur, target, lambda, dt);
+
+function dampAngle(cur, target, lambda, dt) {
+  let d = target - cur;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return cur + d * (1 - Math.exp(-lambda * dt));
+}
+
+const tmpA = new THREE.Vector3();
+const tmpB = new THREE.Vector3();
+const tmpC = new THREE.Vector3();
+
+/* =========================================================
+   2. RENDERER / SCENE / ÁNH SÁNG
+   ========================================================= */
+const app = document.querySelector('#app');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  document.querySelector('#status').textContent = 'Trình duyệt không hỗ trợ WebGL.';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.02;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const FOG_COLOR = 0x3d4f6d;
+scene.fog = new THREE.Fog(FOG_COLOR, 110, 520);
+
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1400);
+camera.position.set(90, 50, 120);
+camera.lookAt(0, 6, 0);
+
+/* --- bầu trời gradient hoàng hôn --- */
+function createSky() {
+  const cv = document.createElement('canvas');
+  cv.width = 16; cv.height = 256;
+  const g = cv.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 0, 256);
+  grd.addColorStop(0.00, '#0a1730');
+  grd.addColorStop(0.28, '#24446f');
+  grd.addColorStop(0.42, '#6d86a6');
+  grd.addColorStop(0.49, '#d3a17c');
+  grd.addColorStop(0.53, '#f0c08c');
+  grd.addColorStop(0.62, '#8d7f88');
+  grd.addColorStop(1.00, '#2a2f3a');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 16, 256);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(760, 32, 20),
+    new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, depthWrite: false, fog: false })
+  );
+  mesh.position.y = -30;
+  scene.add(mesh);
+}
+createSky();
+
+const hemi = new THREE.HemisphereLight(0xa8c6ff, 0x3a3340, 0.85);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xffd2a1, 2.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 320;
+sun.shadow.camera.left = -80;
+sun.shadow.camera.right = 80;
+sun.shadow.camera.top = 80;
+sun.shadow.camera.bottom = -80;
+sun.shadow.bias = -0.0006;
+sun.shadow.normalBias = 0.035;
+sun.shadow.camera.updateProjectionMatrix();
+scene.add(sun);
+scene.add(sun.target);
+
+function updateSun(focus) {
+  sun.position.set(focus.x + 78, 104, focus.z + 52);
+  sun.target.position.set(focus.x, 0, focus.z);
+  sun.target.updateMatrixWorld();
+}
+
+/* =========================================================
+   3. THÀNH PHỐ
+   ========================================================= */
+const city = new THREE.Group();
+scene.add(city);
+const colliders = [];   // { x, z, hx, hz }
+
+function noiseTexture(base, amount, repeat) {
+  const S = 256;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const g = cv.getContext('2d');
+  g.fillStyle = base;
+  g.fillRect(0, 0, S, S);
+  const n = Math.floor(S * S * 0.05);
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = Math.random() < 0.5
+      ? `rgba(255,255,255,${Math.random() * amount})`
+      : `rgba(0,0,0,${Math.random() * amount})`;
+    g.fillRect(Math.random() * S, Math.random() * S, 2, 2);
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeat, repeat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/* mặt đường + vỉa hè */
+function buildGround() {
+  const asphaltTex = noiseTexture('#23262c', 0.16, 48);
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(760, 760),
+    new THREE.MeshStandardMaterial({ map: asphaltTex, color: 0x8f939b, roughness: 0.96, metalness: 0.02 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.02;
+  ground.receiveShadow = true;
+  city.add(ground);
+
+  // vạch kẻ tim đường
+  const dashGeo = new THREE.PlaneGeometry(0.3, 3.4);
+  dashGeo.rotateX(-Math.PI / 2);
+  const dashMat = new THREE.MeshStandardMaterial({ color: 0xcfc49b, roughness: 0.9, emissive: 0x2a2418, emissiveIntensity: 0.25 });
+  const dashes = [];
+
+  const roadLines = [];
+  for (let i = 0; i <= CFG.N; i++) roadLines.push(i * CFG.cell - CFG.half);
+  const nearRoad = (v) => roadLines.some((r) => Math.abs(v - r) < 11);
+
+  for (let i = 0; i <= CFG.N; i++) {
+    const p = roadLines[i];
+    for (let s = -CFG.half + 3; s <= CFG.half - 3; s += 8) {
+      if (!nearRoad(s)) dashes.push({ x: p, z: s, ry: 0 });
+      if (!nearRoad(s)) dashes.push({ x: s, z: p, ry: Math.PI / 2 });
+    }
+  }
+
+  const dashMesh = new THREE.InstancedMesh(dashGeo, dashMat, dashes.length);
+  const m4 = new THREE.Matrix4();
+  const quat = new THREE.Quaternion();
+  const one = new THREE.Vector3(1, 1, 1);
+  const up = new THREE.Vector3(0, 1, 0);
+  dashes.forEach((d, i) => {
+    quat.setFromAxisAngle(up, d.ry);
+    m4.compose(new THREE.Vector3(d.x, 0.02, d.z), quat, one);
+    dashMesh.setMatrixAt(i, m4);
+  });
+  dashMesh.instanceMatrix.needsUpdate = true;
+  dashMesh.receiveShadow = true;
+  city.add(dashMesh);
+
+  // bệ vỉa hè cho từng ô phố (mặt trên cao 0.34 m)
+  const curbMat = new THREE.MeshStandardMaterial({ color: 0x9a9ea6, roughness: 0.92 });
+  const curbGeo = new THREE.BoxGeometry(CFG.block + 0.8, 0.34, CFG.block + 0.8);
+  for (let i = 0; i < CFG.N; i++) {
+    for (let j = 0; j < CFG.N; j++) {
+      const cx = (i + 0.5) * CFG.cell - CFG.half;
+      const cz = (j + 0.5) * CFG.cell - CFG.half;
+      const curb = new THREE.Mesh(curbGeo, curbMat);
+      curb.position.set(cx, 0.17, cz);
+      curb.receiveShadow = true;
+      city.add(curb);
+    }
+  }
+}
+
+/* vân mặt tiền toà nhà (mỗi style là 1 cặp texture map + emissive) */
+const FACADES = [];
+function makeFacade(base, litChance) {
+  const S = 128;
+  const cCol = document.createElement('canvas'); cCol.width = cCol.height = S;
+  const cEmi = document.createElement('canvas'); cEmi.width = cEmi.height = S;
+  const g = cCol.getContext('2d');
+  const e = cEmi.getContext('2d');
+
+  g.fillStyle = base; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 500; i++) {
+    g.fillStyle = `rgba(0,0,0,${Math.random() * 0.07})`;
+    g.fillRect(Math.random() * S, Math.random() * S, 7, 3);
+  }
+  e.fillStyle = '#000'; e.fillRect(0, 0, S, S);
+
+  const cols = 4, rows = 4, cw = S / cols, ch = S / rows;
+  for (let i = 0; i < cols; i++) {
+    for (let j = 0; j < rows; j++) {
+      const x = i * cw + cw * 0.24, y = j * ch + ch * 0.22;
+      const w = cw * 0.52, h = ch * 0.48;
+      const lit = Math.random() < litChance;
+      g.fillStyle = lit ? '#f2dca8' : '#101821';
+      g.fillRect(x, y, w, h);
+      g.fillStyle = 'rgba(0,0,0,.35)';
+      g.fillRect(x, y + h, w, 2);
+      if (lit) {
+        e.fillStyle = pick(['#ffcf80', '#ffdf9e', '#ffe9c4', '#ffc06a']);
+        e.fillRect(x, y, w, h);
+      }
+    }
+  }
+
+  const mk = (cv) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  };
+  return { color: mk(cCol), emissive: mk(cEmi) };
+}
+
+function buildFacades() {
+  FACADES.push(makeFacade('#8d8478', 0.30));
+  FACADES.push(makeFacade('#6f7b86', 0.42));
+  FACADES.push(makeFacade('#a8917a', 0.24));
+  FACADES.push(makeFacade('#5d6672', 0.38));
+}
+
+const ROOF_MAT = new THREE.MeshStandardMaterial({ color: 0x3b404a, roughness: 0.96 });
+
+function addBuilding(x, z, w, d, h) {
+  const facade = pick(FACADES);
+  const rx = Math.max(1, Math.round(w / 8));
+  const ry = Math.max(1, Math.round(h / 8));
+
+  const map = facade.color.clone(); map.needsUpdate = true; map.repeat.set(rx, ry);
+  const emap = facade.emissive.clone(); emap.needsUpdate = true; emap.repeat.set(rx, ry);
+
+  const side = new THREE.MeshStandardMaterial({
+    map, emissiveMap: emap, emissive: 0xffffff, emissiveIntensity: 0.85,
+    roughness: 0.75, metalness: 0.1,
+  });
+
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, ROOF_MAT, ROOF_MAT, side, side]);
+  mesh.position.set(x, h / 2 + 0.34, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  city.add(mesh);
+
+  // viền mái
+  const parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.5, 0.6, d + 0.5), ROOF_MAT);
+  parapet.position.set(x, h + 0.34, z);
+  parapet.castShadow = true;
+  city.add(parapet);
+
+  // hộp kỹ thuật trên mái
+  if (h > 16 && Math.random() < 0.75) {
+    const bw = w * rand(0.16, 0.3), bd = d * rand(0.16, 0.3), bh = rand(1.1, 3.2);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), ROOF_MAT);
+    box.position.set(x + rand(-w * 0.26, w * 0.26), h + 0.34 + bh / 2, z + rand(-d * 0.26, d * 0.26));
+    box.castShadow = true;
+    city.add(box);
+  }
+
+  colliders.push({ x, z, hx: w / 2 + 0.05, hz: d / 2 + 0.05 });
+}
+
+const TRUNK_MAT = new THREE.MeshStandardMaterial({ color: 0x4b3628, roughness: 1 });
+const LEAF_MAT = new THREE.MeshStandardMaterial({ color: 0x356b3d, roughness: 0.95, flatShading: true });
+const GRASS_MAT = new THREE.MeshStandardMaterial({ color: 0x3f6b45, roughness: 1 });
+const PATH_MAT = new THREE.MeshStandardMaterial({ color: 0x8d8474, roughness: 1 });
+
+function addTree(x, z, s = 1) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * s, 0.24 * s, 2.5 * s, 7), TRUNK_MAT);
+  trunk.position.y = 1.25 * s;
+  trunk.castShadow = true;
+  g.add(trunk);
+
+  const c1 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5 * s, 0), LEAF_MAT);
+  c1.position.y = 3.2 * s;
+  c1.rotation.y = Math.random() * 3;
+  c1.castShadow = true;
+  g.add(c1);
+
+  const c2 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05 * s, 0), LEAF_MAT);
+  c2.position.set(0.65 * s, 2.6 * s, 0.35 * s);
+  c2.castShadow = true;
+  g.add(c2);
+
+  g.position.set(x, 0.34, z);
+  city.add(g);
+  colliders.push({ x, z, hx: 0.4 * s, hz: 0.4 * s });
+}
+
+function addPark(cx, cz, isPlaza) {
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(CFG.block - 4, CFG.block - 4), GRASS_MAT);
+  grass.rotation.x = -Math.PI / 2;
+  grass.position.set(cx, 0.345, cz);
+  grass.receiveShadow = true;
+  city.add(grass);
+
+  // lối đi hình chữ thập
+  for (const rot of [0, Math.PI / 2]) {
+    const path = new THREE.Mesh(new THREE.PlaneGeometry(CFG.block - 4, 4), PATH_MAT);
+    path.rotation.x = -Math.PI / 2;
+    path.rotation.z = rot;
+    path.position.set(cx, 0.355, cz);
+    path.receiveShadow = true;
+    city.add(path);
+  }
+
+  // đài phun nước ở quảng trường trung tâm
+  if (isPlaza) {
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 0.7, 24), new THREE.MeshStandardMaterial({ color: 0x9a958a, roughness: 0.8 }));
+    basin.position.set(cx, 0.7, cz);
+    basin.castShadow = true; basin.receiveShadow = true;
+    city.add(basin);
+
+    const water = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.0, 3.0, 0.06, 24),
+      new THREE.MeshStandardMaterial({ color: 0x4f9ec4, roughness: 0.15, metalness: 0.6, emissive: 0x123344, emissiveIntensity: 0.4 })
+    );
+    water.position.set(cx, 1.02, cz);
+    city.add(water);
+
+    const jet = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.3, 2.6, 12, 1, true),
+      new THREE.MeshStandardMaterial({ color: 0x9fd8ef, transparent: true, opacity: 0.35, roughness: 0.2 })
+    );
+    jet.position.set(cx, 2.2, cz);
+    city.add(jet);
+    colliders.push({ x: cx, z: cz, hx: 3.5, hz: 3.5 });
+  }
+
+  // cây xanh (giữ khoảng trống quanh đài phun nước)
+  const clear = isPlaza ? 15 : 0;
+  const count = randInt(6, 11);
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = rand(clear + 3, CFG.block / 2 - 4);
+    addTree(cx + Math.cos(a) * r, cz + Math.sin(a) * r, rand(0.85, 1.3));
+  }
+
+  // ghế đá
+  const benchMat = new THREE.MeshStandardMaterial({ color: 0x6b4a30, roughness: 0.9 });
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + 0.5;
+    const r = CFG.block / 2 - 7;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.16, 0.7), benchMat);
+    b.position.set(cx + Math.cos(a) * r, 0.72, cz + Math.sin(a) * r);
+    b.rotation.y = -a + Math.PI / 2;
+    b.castShadow = true;
+    city.add(b);
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.55, 0.14), benchMat);
+    leg.position.set(b.position.x, 0.44, b.position.z);
+    leg.rotation.y = b.rotation.y;
+    city.add(leg);
+  }
+}
+
+function addLamp(x, z, rotY) {
+  const metal = new THREE.MeshStandardMaterial({ color: 0x2b313a, roughness: 0.55, metalness: 0.6 });
+  const g = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 6.2, 8), metal);
+  pole.position.y = 3.1;
+  pole.castShadow = true;
+  g.add(pole);
+
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 0.12), metal);
+  arm.position.set(0.85, 6.2, 0);
+  arm.castShadow = true;
+  g.add(arm);
+
+  const bulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.19, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xfff3d2, emissive: 0xffc071, emissiveIntensity: 3 })
+  );
+  bulb.position.set(1.66, 6.1, 0);
+  g.add(bulb);
+
+  g.position.set(x, 0.34, z);
+  g.rotation.y = rotY;
+  city.add(g);
+}
+
+function buildCity() {
+  buildGround();
+  buildFacades();
+
+  for (let i = 0; i < CFG.N; i++) {
+    for (let j = 0; j < CFG.N; j++) {
+      const cx = (i + 0.5) * CFG.cell - CFG.half;
+      const cz = (j + 0.5) * CFG.cell - CFG.half;
+      const isPlaza = i === Math.floor(CFG.N / 2) && j === Math.floor(CFG.N / 2);
+
+      if (isPlaza || Math.random() < 0.18) {
+        addPark(cx, cz, isPlaza);
+        continue;
+      }
+
+      const lot = CFG.block / 2;
+      for (let a = 0; a < 2; a++) {
+        for (let b = 0; b < 2; b++) {
+          if (Math.random() < 0.14) continue;
+          const lx = cx - lot / 2 + a * lot;
+          const lz = cz - lot / 2 + b * lot;
+          const w = rand(0.6, 0.92) * (lot - 2);
+          const d = rand(0.6, 0.92) * (lot - 2);
+          let h = rand(8, 30);
+          if (Math.random() < 0.14) h *= 1.9;      // thỉnh thoảng có toà cao
+          const px = lx + rand(-1, 1) * (lot - w) * 0.35;
+          const pz = lz + rand(-1, 1) * (lot - d) * 0.35;
+          addBuilding(px, pz, w, d, h);
+        }
+      }
+    }
+  }
+
+  // đèn đường dọc các trục
+  const lines = [];
+  for (let i = 0; i <= CFG.N; i++) lines.push(i * CFG.cell - CFG.half);
+  for (let i = 0; i <= CFG.N; i++) {
+    for (let j = 0; j < CFG.N; j++) {
+      const s = (j + 0.5) * CFG.cell - CFG.half;
+      addLamp(lines[i] - CFG.road / 2 - 1.2, s + 9, 0);
+      addLamp(lines[i] + CFG.road / 2 + 1.2, s - 9, Math.PI);
+    }
+  }
+}
+
+/* =========================================================
+   4. TẢI MODEL (có phương án dự phòng)
+   ========================================================= */
+const assets = { human: null, car: null };
+const ui = {
+  intro: document.querySelector('#intro'),
+  startBtn: document.querySelector('#startBtn'),
+  bar: document.querySelector('#bar'),
+  status: document.querySelector('#status'),
+  hud: document.querySelector('#hud'),
+  money: document.querySelector('#money'),
+  hpbar: document.querySelector('#hpbar'),
+  stars: document.querySelector('#stars'),
+  missionText: document.querySelector('#missionText'),
+  missionDist: document.querySelector('#missionDist'),
+  prompt: document.querySelector('#prompt'),
+  promptText: document.querySelector('#promptText'),
+  speedo: document.querySelector('#speedo'),
+  speedVal: document.querySelector('#speedVal'),
+  toast: document.querySelector('#toast'),
+  minimap: document.querySelector('#minimap'),
+};
+
+let loadProgress = 0;
+function setProgress(v, msg) {
+  loadProgress = v;
+  ui.bar.style.width = `${Math.round(v * 100)}%`;
+  if (msg) ui.status.textContent = msg;
+}
+
+const gltfLoader = new GLTFLoader();
+function loadGLB(url) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v) => { if (!done) { done = true; resolve(v); } };
+    gltfLoader.load(url, (g) => finish(g), undefined, () => finish(null));
+    setTimeout(() => finish(null), 25000);   // tránh treo vô hạn nếu CDN lỗi
+  });
+}
+
+async function loadAssets() {
+  setProgress(0.08, 'Đang tải model nhân vật…');
+  const human = await loadGLB(URL_MODELS.human);
+  setProgress(0.5, human ? 'Đã tải nhân vật · đang tải xe…' : 'Không tải được nhân vật · dùng model dự phòng…');
+  const car = await loadGLB(URL_MODELS.car);
+  setProgress(0.85, car ? 'Đã tải xe · đang dựng thành phố…' : 'Không tải được xe · dùng model dự phòng…');
+
+  assets.human = human;
+  assets.car = car;
+
+  // đo kích thước gốc trước khi clone (SkinnedMesh clone cho ra bbox sai)
+  if (human) assets.humanBox = measureBounds(human.scene);
+  if (car) {
+    // ToyCar.glb có kèm tấm vải trải sàn (Fabric) — bỏ đi cho sạch
+    const junk = [];
+    car.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      if (mats.some((mm) => mm && mm.name === 'Fabric')) junk.push(o);
+    });
+    junk.forEach((o) => o.parent && o.parent.remove(o));
+    assets.carBox = measureBounds(car.scene);
+  }
+
+  setProgress(1, 'Sẵn sàng.');
+  ui.startBtn.disabled = false;
+  ui.startBtn.textContent = 'BẮT ĐẦU';
+}
+
+/* =========================================================
+   5. NHÂN VẬT (Soldier.glb + clone cho NPC)
+   ========================================================= */
+/* Đo kích thước thật của model MỘT LẦN trên bản gốc.
+   (Box3 trên bản clone của SkinnedMesh có thể trả về sai kích thước) */
+function measureBounds(root) {
+  root.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(root);
+  const size = b.getSize(new THREE.Vector3());
+  return {
+    height: size.y,
+    length: Math.max(size.x, size.z),
+    width: size.x,
+    depth: size.z,
+    minY: b.min.y,
+    cx: (b.min.x + b.max.x) / 2,
+    cz: (b.min.z + b.max.z) / 2,
+  };
+}
+
+function findClip(clips, names, fallback = 0) {
+  for (const n of names) {
+    const c = clips.find((c) => c.name.toLowerCase().includes(n));
+    if (c) return c;
+  }
+  return clips[fallback];
+}
+
+function makeFallbackHuman(shirt = 0x3f6b93, pants = 0x39404c) {
+  const g = new THREE.Group();
+  const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
+  const skin = mat(0xc98f63);
+
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.44, 4, 10), mat(shirt));
+  torso.position.y = 1.15;
+  torso.castShadow = true;
+  g.add(torso);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), skin);
+  head.position.y = 1.63;
+  head.castShadow = true;
+  g.add(head);
+
+  const limb = (x, y, len, m) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(x, y, 0);
+    const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, len, 4, 8), m);
+    mesh.position.y = -len / 2;
+    mesh.castShadow = true;
+    pivot.add(mesh);
+    g.add(pivot);
+    return pivot;
+  };
+  const legL = limb(-0.11, 0.84, 0.68, mat(pants));
+  const legR = limb(0.11, 0.84, 0.68, mat(pants));
+  const armL = limb(-0.31, 1.34, 0.56, mat(shirt));
+  const armR = limb(0.31, 1.34, 0.56, mat(shirt));
+
+  let phase = 0;
+  return {
+    group: g,
+    update(dt, speed) {
+      phase += dt * (2.4 + speed * 1.5);
+      const amp = speed > 0.2 ? 0.7 : 0.06;
+      const s = Math.sin(phase) * amp;
+      legL.rotation.x = s;
+      legR.rotation.x = -s;
+      armL.rotation.x = -s * 0.8;
+      armR.rotation.x = s * 0.8;
+      g.position.y = Math.abs(Math.sin(phase)) * (speed > 0.2 ? 0.05 : 0);
+    },
+  };
+}
+
+function createHuman(opts = {}) {
+  const height = opts.height || CFG.humanH;
+  let speed = 0;
+  let mixer = null;
+  let actions = null;
+  let currentName = '';
+  let currentAction = null;
+  let fallback = null;
+  let root = null;
+
+  if (assets.human) {
+    root = cloneSkinned(assets.human.scene);
+    root.traverse((o) => {
+      if (o.isMesh || o.isSkinnedMesh) {
+        o.castShadow = true;
+        o.receiveShadow = false;
+        o.frustumCulled = false;
+        if (opts.tint && o.material) {
+          o.material = o.material.clone();
+          if (o.material.color) {
+            o.material.color.offsetHSL(opts.tint.h || 0, opts.tint.s || 0, opts.tint.l || 0);
+          }
+        }
+      }
+    });
+    const m = assets.humanBox || { height: 1.83, minY: 0, cx: 0, cz: 0 };
+    const s = height / Math.max(0.01, m.height);
+    root.scale.multiplyScalar(s);
+    root.position.set(-m.cx * s, -m.minY * s, -m.cz * s);
+    root.rotation.y += HUMAN_YAW + (opts.yaw || 0);
+
+    mixer = new THREE.AnimationMixer(root);
+    const clips = assets.human.animations;
+    const idleClip = findClip(clips, ['idle'], 0);
+    const walkClip = findClip(clips, ['walk'], 0);
+    const runClip = findClip(clips, ['run'], 0);
+    actions = {
+      idle: mixer.clipAction(idleClip),
+      walk: mixer.clipAction(walkClip),
+      run: mixer.clipAction(runClip),
+    };
+    actions.idle.play();
+    currentName = 'idle';
+    currentAction = actions.idle;
+    // lệch pha để các NPC không bước giống hệt nhau
+    mixer.setTime(Math.random() * 2);
+  } else {
+    fallback = makeFallbackHuman(opts.shirt, opts.pants);
+    root = fallback.group;
+  }
+
+  const group = new THREE.Group();
+  group.add(root);
+  if (opts.offsetY) root.position.y += opts.offsetY;
+
+  function pickAction() {
+    if (!actions) return;
+    const want = speed > 6.2 ? 'run' : speed > 0.35 ? 'walk' : 'idle';
+    if (want === currentName) return;
+    const next = actions[want];
+    next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).fadeIn(0.22).play();
+    if (currentAction) currentAction.fadeOut(0.22);
+    currentAction = next;
+    currentName = want;
+  }
+
+  return {
+    group,
+    setSpeed(v) { speed = v; pickAction(); },
+    update(dt) {
+      if (mixer) mixer.update(dt * clamp(0.6 + speed * 0.12, 0.7, 1.5));
+      else if (fallback) fallback.update(dt, speed);
+    },
+  };
+}
+
+/* =========================================================
+   6. XE (ToyCar.glb + phương án dự phòng)
+   ========================================================= */
+function makeCarModel(colorHex, tintStrength = 1) {
+  const holder = new THREE.Group();
+
+  if (assets.car) {
+    const model = assets.car.scene.clone(true);
+    model.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = false;
+        if (o.material) {
+          o.material = o.material.clone();
+          if (o.material.name === 'ToyCar' && o.material.color) {
+            const c = new THREE.Color(colorHex);
+            o.material.color.lerp(c, 0.75 * tintStrength);
+          }
+        }
+      }
+    });
+
+    // chuẩn hoá kích thước theo số đo của model gốc (dài CFG.carLen)
+    const m = assets.carBox || { length: 3.84, minY: 0, cx: 0, cz: 0 };
+    const s = CFG.carLen / Math.max(0.0001, m.length);
+    model.scale.multiplyScalar(s);
+    model.position.set(-m.cx * s, -m.minY * s, -m.cz * s);
+    holder.add(model);
+    return holder;
+  }
+
+  // ---- xe dự phòng dựng bằng hình khối ----
+  const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.55, roughness: 0.35 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x14181f, metalness: 0.4, roughness: 0.55 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x1b2733, metalness: 0.3, roughness: 0.12, transparent: true, opacity: 0.9 });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.62, 4.2), bodyMat);
+  body.position.y = 0.66;
+  body.castShadow = true;
+  holder.add(body);
+
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.56, 2.0), glassMat);
+  cabin.position.set(0, 1.2, -0.15);
+  cabin.castShadow = true;
+  holder.add(cabin);
+
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.09, 2.05), bodyMat);
+  roof.position.set(0, 1.5, -0.15);
+  holder.add(roof);
+
+  const wheelGeo = new THREE.CylinderGeometry(0.37, 0.37, 0.26, 16);
+  wheelGeo.rotateZ(Math.PI / 2);
+  for (const x of [-0.9, 0.9]) {
+    for (const z of [-1.35, 1.35]) {
+      const w = new THREE.Mesh(wheelGeo, darkMat);
+      w.position.set(x, 0.38, z);
+      w.castShadow = true;
+      holder.add(w);
+    }
+  }
+
+  const lightMat = new THREE.MeshStandardMaterial({ color: 0xfff4d0, emissive: 0xffeab0, emissiveIntensity: 2 });
+  const tailMat = new THREE.MeshStandardMaterial({ color: 0xff4d3d, emissive: 0xff2a18, emissiveIntensity: 2 });
+  for (const x of [-0.6, 0.6]) {
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.08), lightMat);
+    head.position.set(x, 0.72, 2.11);
+    holder.add(head);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.08), tailMat);
+    tail.position.set(x, 0.72, -2.11);
+    holder.add(tail);
+  }
+  return holder;
+}
+
+/* =========================================================
+   7. TRẠNG THÁI GAME
+   ========================================================= */
+const state = {
+  running: false,
+  mode: 'foot',           // 'foot' | 'car'
+  keys: Object.create(null),
+  cam: { yaw: 0, pitch: 0.26, dist: 8.2 },
+  money: 3450,
+  health: 100,
+  missionIndex: 0,
+};
+
+const player = {
+  pos: new THREE.Vector3(0, 0.34, 6),
+  vel: new THREE.Vector3(),
+  heading: Math.PI,
+  vy: 0,
+  grounded: true,
+  group: new THREE.Group(),
+  char: null,
+};
+player.group.position.copy(player.pos);
+player.group.rotation.y = player.heading;
+scene.add(player.group);
+
+const heroCar = {
+  pos: new THREE.Vector3(0, 0, 37),
+  heading: Math.PI / 2,
+  speed: 0,
+  steer: 0,
+  group: new THREE.Group(),
+  model: null,
+};
+heroCar.group.position.copy(heroCar.pos);
+heroCar.group.rotation.y = heroCar.heading;
+scene.add(heroCar.group);
+
+const traffic = [];
+const peds = [];
+
+const CAR_COLORS = [0xd83a2f, 0x2f6ad8, 0xe0b23c, 0x2f9e6b, 0xb0b6c2, 0x7a3ad8, 0xe06a2a, 0x2fb3c4];
+
+/* =========================================================
+   8. ĐIỂM NHIỆM VỤ
+   ========================================================= */
+const marker = new THREE.Group();
+scene.add(marker);
+{
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(2.6, 0.16, 10, 48),
+    new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.95 })
+  );
+  ring.rotation.x = Math.PI / 2;
+  marker.add(ring);
+
+  const beam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.35, 2.4, 9, 20, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xffc94d, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false })
+  );
+  beam.position.y = 4.5;
+  marker.add(beam);
+
+  const disc = new THREE.Mesh(
+    new THREE.CircleGeometry(2.5, 32),
+    new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.16 })
+  );
+  disc.rotation.x = -Math.PI / 2;
+  disc.position.y = 0.05;
+  marker.add(disc);
+}
+marker.position.set(-105, 0.1, -105);
+
+/* =========================================================
+   9. DỰNG THẾ GIỚI SAU KHI CÓ MODEL
+   ========================================================= */
+function spawnEntities() {
+  // nhân vật chính
+  player.char = createHuman({ tint: null });
+  player.group.add(player.char.group);
+
+  // xe chính
+  heroCar.model = makeCarModel(0xd8352a, 1);
+  heroCar.group.add(heroCar.model);
+
+  // giao thông
+  for (let i = 0; i < 6; i++) {
+    const color = pick(CAR_COLORS);
+    const model = makeCarModel(color, 0.8);
+    model.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+    const g = new THREE.Group();
+    g.add(model);
+    scene.add(g);
+
+    const route = makeRoute();
+    const start = route[0].clone();
+    g.position.copy(start);
+    traffic.push({
+      group: g,
+      pos: start,
+      heading: 0,
+      speed: rand(7, 12),
+      route,
+      idx: 1,
+    });
+  }
+
+  // xe đỗ ven đường
+  for (let i = 0; i < 4; i++) {
+    const color = pick(CAR_COLORS);
+    const g = new THREE.Group();
+    g.add(makeCarModel(color, 0.8));
+    const line = pick([0, 1, 2, 3, 4, 5]) * CFG.cell - CFG.half;
+    const along = rand(-CFG.half + 30, CFG.half - 30);
+    const side = Math.random() < 0.5 ? -1 : 1;
+    g.position.set(line + side * (CFG.road / 2 - 2.2), 0, along);
+    g.rotation.y = Math.PI / 2 + (side > 0 ? Math.PI : 0);
+    if (g.position.distanceTo(heroCar.pos) < 14) { g.position.z += 24; }
+    scene.add(g);
+    colliders.push({ x: g.position.x, z: g.position.z, hx: 1.2, hz: 2.3 });
+  }
+
+  // người đi đường
+  for (let i = 0; i < 12; i++) {
+    const char = createHuman({
+      tint: { h: rand(-0.5, 0.5), s: rand(-0.3, 0.3), l: rand(-0.22, 0.16) },
+      height: rand(1.72, 1.86),
+      shirt: pick([0x3f6b93, 0x8b3f4a, 0x5e7a45, 0x6c5a86]),
+      pants: pick([0x2f3640, 0x4a4038, 0x33405a]),
+    });
+    char.setSpeed(1.6);
+    scene.add(char.group);
+
+    const bi = randInt(0, CFG.N - 1);
+    const bj = randInt(0, CFG.N - 1);
+    peds.push({
+      char,
+      cx: (bi + 0.5) * CFG.cell - CFG.half,
+      cz: (bj + 0.5) * CFG.cell - CFG.half,
+      r: CFG.block / 2 - 1.6,
+      s: Math.random() * CFG.block * 4,
+      speed: rand(1.1, 1.9) * (Math.random() < 0.5 ? -1 : 1),
+    });
+  }
+}
+
+/* đường đi vòng chữ nhật cho xe AI */
+function makeRoute() {
+  const lines = [];
+  for (let i = 0; i <= CFG.N; i++) lines.push(i * CFG.cell - CFG.half);
+  const i1 = randInt(0, CFG.N - 2), i2 = randInt(i1 + 1, CFG.N);
+  const j1 = randInt(0, CFG.N - 2), j2 = randInt(j1 + 1, CFG.N);
+
+  const corners = [
+    new THREE.Vector3(lines[i1], 0, lines[j1]),
+    new THREE.Vector3(lines[i2], 0, lines[j1]),
+    new THREE.Vector3(lines[i2], 0, lines[j2]),
+    new THREE.Vector3(lines[i1], 0, lines[j2]),
+  ];
+  const lane = 3.4;
+  const route = corners.map((c, i) => {
+    const prev = corners[(i + 3) % 4];
+    const next = corners[(i + 1) % 4];
+    const dirIn = tmpA.subVectors(c, prev).normalize();
+    const dirOut = tmpB.subVectors(next, c).normalize();
+    const right = new THREE.Vector3(-dirIn.z, 0, dirIn.x)
+      .add(new THREE.Vector3(-dirOut.z, 0, dirOut.x))
+      .normalize()
+      .multiplyScalar(lane);
+    return c.clone().add(right);
+  });
+  return route;
+}
+
+/* vị trí trên chu vi vỉa hè của một ô phố */
+function perimeterPos(cx, cz, r, s) {
+  const total = 8 * r;
+  s = ((s % total) + total) % total;
+  const q = Math.floor(s / (2 * r));
+  const t = s - q * (2 * r);
+  if (q === 0) return { x: cx - r + t, z: cz - r, hx: 1, hz: 0 };
+  if (q === 1) return { x: cx + r, z: cz - r + t, hx: 0, hz: 1 };
+  if (q === 2) return { x: cx + r - t, z: cz + r, hx: -1, hz: 0 };
+  return { x: cx - r, z: cz + r - t, hx: 0, hz: -1 };
+}
+
+/* =========================================================
+   10. VA CHẠM & ĐỊA HÌNH
+   ========================================================= */
+function groundHeight(x, z) {
+  const gx = (x + CFG.half) / CFG.cell - 0.5;
+  const gz = (z + CFG.half) / CFG.cell - 0.5;
+  const ix = Math.round(gx), iz = Math.round(gz);
+  const cx = (ix + 0.5) * CFG.cell - CFG.half;
+  const cz = (iz + 0.5) * CFG.cell - CFG.half;
+  const h = CFG.block / 2;
+  if (Math.abs(x - cx) <= h && Math.abs(z - cz) <= h) return 0.34;
+  return 0;
+}
+
+function resolveCollisions(pos, radius) {
+  let hit = false;
+  for (let i = 0; i < colliders.length; i++) {
+    const c = colliders[i];
+    const dx = pos.x - c.x;
+    const dz = pos.z - c.z;
+    const ox = c.hx + radius - Math.abs(dx);
+    const oz = c.hz + radius - Math.abs(dz);
+    if (ox > 0 && oz > 0) {
+      hit = true;
+      if (ox < oz) pos.x += (dx >= 0 ? 1 : -1) * ox;
+      else pos.z += (dz >= 0 ? 1 : -1) * oz;
+    }
+  }
+  return hit;
+}
+
+/* =========================================================
+   11. ĐIỀU KHIỂN
+   ========================================================= */
+window.addEventListener('keydown', (e) => {
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  state.keys[e.code] = true;
+  if (e.code === 'KeyF' || e.code === 'KeyE') toggleVehicle();
+});
+window.addEventListener('keyup', (e) => {
+  state.keys[e.code] = false;
+});
+window.addEventListener('blur', () => {
+  for (const k in state.keys) state.keys[k] = false;
+});
+
+let dragging = false;
+let lastX = 0, lastY = 0;
+const canvas = renderer.domElement;
+
+canvas.addEventListener('pointerdown', (e) => {
+  dragging = true;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointerup', () => { dragging = false; });
+canvas.addEventListener('pointercancel', () => { dragging = false; });
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  state.cam.yaw -= (e.clientX - lastX) * 0.0045;
+  state.cam.pitch = clamp(state.cam.pitch + (e.clientY - lastY) * 0.0035, -0.22, 1.15);
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  state.cam.dist = clamp(state.cam.dist + e.deltaY * 0.012, 3.4, 20);
+}, { passive: false });
+
+function toggleVehicle() {
+  if (!state.running) return;
+
+  if (state.mode === 'car') {
+    // xuống xe: thử bên trái, bên phải, phía sau
+    const h = heroCar.heading;
+    const left = new THREE.Vector3(Math.cos(h), 0, -Math.sin(h));
+    const candidates = [
+      heroCar.pos.clone().addScaledVector(left, 3.1),
+      heroCar.pos.clone().addScaledVector(left, -3.1),
+      heroCar.pos.clone().addScaledVector(left, -0.2).addScaledVector(new THREE.Vector3(Math.sin(h), 0, Math.cos(h)), -5.6),
+    ];
+    for (const c of candidates) {
+      const test = c.clone();
+      if (!resolveCollisions(test, 0.45)) {
+        player.pos.set(test.x, groundHeight(test.x, test.z), test.z);
+        break;
+      }
+    }
+    player.vel.set(0, 0, 0);
+    player.heading = h;
+    player.group.visible = true;
+    state.mode = 'foot';
+    ui.speedo.classList.remove('on');
+    toast('Đã xuống xe');
+    return;
+  }
+
+  if (player.pos.distanceTo(heroCar.pos) < 5.6) {
+    state.mode = 'car';
+    player.group.visible = false;
+    ui.speedo.classList.add('on');
+    state.cam.yaw = heroCar.heading;
+    toast('Lái xe: WASD · SHIFT phanh gấp');
+  } else {
+    toast('Hãy lại gần chiếc xe màu đỏ');
+  }
+}
+
+let toastTimer = 0;
+function toast(msg) {
+  ui.toast.textContent = msg;
+  ui.toast.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ui.toast.classList.remove('on'), 2200);
+}
+
+/* =========================================================
+   12. CẬP NHẬT NHÂN VẬT / XE
+   ========================================================= */
+function updateFoot(dt) {
+  const k = state.keys;
+  const yaw = state.cam.yaw;
+
+  const fwd = tmpA.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+  const right = tmpB.set(Math.cos(yaw), 0, -Math.sin(yaw));
+
+  const move = tmpC.set(0, 0, 0);
+  if (k.KeyW || k.ArrowUp) move.add(fwd);
+  if (k.KeyS || k.ArrowDown) move.sub(fwd);
+  if (k.KeyD || k.ArrowRight) move.add(right);
+  if (k.KeyA || k.ArrowLeft) move.sub(right);
+
+  const sprint = k.ShiftLeft || k.ShiftRight;
+  const maxSpeed = sprint ? 8.4 : 4.3;
+
+  if (move.lengthSq() > 0) move.normalize().multiplyScalar(maxSpeed);
+
+  player.vel.x = damp(player.vel.x, move.x, 13, dt);
+  player.vel.z = damp(player.vel.z, move.z, 13, dt);
+
+  player.pos.x += player.vel.x * dt;
+  player.pos.z += player.vel.z * dt;
+
+  resolveCollisions(player.pos, 0.42);
+  player.pos.x = clamp(player.pos.x, -CFG.half - 26, CFG.half + 26);
+  player.pos.z = clamp(player.pos.z, -CFG.half - 26, CFG.half + 26);
+
+  // nhảy & trọng lực
+  if ((k.Space) && player.grounded) {
+    player.vy = 7.4;
+    player.grounded = false;
+  }
+  player.vy -= 26 * dt;
+  player.pos.y += player.vy * dt;
+
+  const g = groundHeight(player.pos.x, player.pos.z);
+  if (player.pos.y <= g + 0.001) {
+    player.pos.y = g;
+    player.vy = 0;
+    player.grounded = true;
+  } else {
+    player.grounded = false;
+  }
+
+  // hướng & animation
+  const speed = Math.hypot(player.vel.x, player.vel.z);
+  if (speed > 0.25) {
+    const targetHeading = Math.atan2(player.vel.x, player.vel.z);
+    player.heading = dampAngle(player.heading, targetHeading, 12, dt);
+  }
+
+  player.group.position.copy(player.pos);
+  player.group.rotation.y = player.heading;
+  if (player.char) player.char.setSpeed(speed);
+  if (player.char) player.char.update(dt);
+}
+
+function updateCar(dt) {
+  const k = state.keys;
+
+  const throttle = (k.KeyW || k.ArrowUp) ? 1 : 0;
+  const brake = (k.KeyS || k.ArrowDown) ? 1 : 0;
+  const steerInput = ((k.KeyA || k.ArrowLeft) ? 1 : 0) - ((k.KeyD || k.ArrowRight) ? 1 : 0);
+  const handbrake = k.ShiftLeft || k.ShiftRight;
+
+  heroCar.steer = damp(heroCar.steer, steerInput, 9, dt);
+
+  const maxSpeed = 32;
+  if (throttle) heroCar.speed += 15 * dt;
+  if (brake) heroCar.speed -= (heroCar.speed > 0.4 ? 27 : 11) * dt;
+  if (!throttle && !brake) heroCar.speed = damp(heroCar.speed, 0, 1.1, dt);
+  if (handbrake) heroCar.speed = damp(heroCar.speed, 0, 3.4, dt);
+
+  heroCar.speed = clamp(heroCar.speed, -11, maxSpeed);
+
+  const grip = clamp(Math.abs(heroCar.speed) / 6, 0, 1);
+  heroCar.heading += heroCar.steer * (handbrake ? 2.7 : 1.95) * dt * grip * Math.sign(heroCar.speed || 1);
+
+  const fwd = tmpA.set(Math.sin(heroCar.heading), 0, Math.cos(heroCar.heading));
+  heroCar.pos.addScaledVector(fwd, heroCar.speed * dt);
+
+  const before = tmpB.copy(heroCar.pos);
+  const hit = resolveCollisions(heroCar.pos, 1.35);
+  if (hit) {
+    heroCar.pos.copy(before);
+    heroCar.speed *= -0.18;
+  }
+
+  heroCar.pos.x = clamp(heroCar.pos.x, -CFG.half - 30, CFG.half + 30);
+  heroCar.pos.z = clamp(heroCar.pos.z, -CFG.half - 30, CFG.half + 30);
+
+  const gy = groundHeight(heroCar.pos.x, heroCar.pos.z);
+  heroCar.group.position.set(heroCar.pos.x, damp(heroCar.group.position.y, gy, 14, dt), heroCar.pos.z);
+  heroCar.group.rotation.y = heroCar.heading;
+
+  // giữ vị trí nhân vật trùng với xe (minimap, xuống xe, nhiệm vụ)
+  player.pos.set(heroCar.pos.x, 0, heroCar.pos.z);
+  player.heading = heroCar.heading;
+
+  // camera sau xe
+  const camTarget = tmpC.set(
+    heroCar.pos.x - fwd.x * 9.2,
+    3.9,
+    heroCar.pos.z - fwd.z * 9.2
+  );
+  camera.position.lerp(camTarget, 1 - Math.exp(-5.5 * dt));
+  camera.lookAt(heroCar.pos.x + fwd.x * 6, 1.5, heroCar.pos.z + fwd.z * 6);
+
+  const targetFov = 58 + Math.abs(heroCar.speed) * 0.42;
+  camera.fov = damp(camera.fov, clamp(targetFov, 58, 86), 3, dt);
+  camera.updateProjectionMatrix();
+
+  // tiền thưởng nhỏ khi chạy nhanh (kiểu GTA)
+  state.money += Math.abs(heroCar.speed) * dt * 0.35;
+}
+
+function updateCameraFoot(dt) {
+  const cam = state.cam;
+  const target = tmpA.set(player.pos.x, player.pos.y + 1.45, player.pos.z);
+  const offset = tmpB.set(
+    Math.sin(cam.yaw) * Math.cos(cam.pitch),
+    Math.sin(cam.pitch),
+    Math.cos(cam.yaw) * Math.cos(cam.pitch)
+  ).multiplyScalar(cam.dist);
+
+  const desired = tmpC.copy(target).add(offset);
+  desired.y = Math.max(desired.y, 0.9);
+
+  camera.position.lerp(desired, 1 - Math.exp(-9 * dt));
+  camera.lookAt(target);
+
+  camera.fov = damp(camera.fov, 58, 4, dt);
+  camera.updateProjectionMatrix();
+}
+
+/* =========================================================
+   13. NPC / GIAO THÔNG
+   ========================================================= */
+function updateTraffic(dt) {
+  for (const t of traffic) {
+    const target = t.route[t.idx];
+    const dx = target.x - t.pos.x;
+    const dz = target.z - t.pos.z;
+    const dist = Math.hypot(dx, dz);
+
+    if (dist < 2.4) {
+      t.idx = (t.idx + 1) % t.route.length;
+      continue;
+    }
+
+    const targetHeading = Math.atan2(dx, dz);
+    t.heading = dampAngle(t.heading, targetHeading, 3.4, dt);
+
+    const fx = Math.sin(t.heading);
+    const fz = Math.cos(t.heading);
+    const sp = t.speed * clamp(dist / 7, 0.15, 1);
+    t.pos.x += fx * sp * dt;
+    t.pos.z += fz * sp * dt;
+
+    t.group.position.set(t.pos.x, 0, t.pos.z);
+    t.group.rotation.y = t.heading;
+  }
+}
+
+function updatePeds(dt) {
+  for (const p of peds) {
+    p.s += p.speed * dt;
+    const pos = perimeterPos(p.cx, p.cz, p.r, p.s);
+    p.char.group.position.set(pos.x, 0.34, pos.z);
+    p.char.group.rotation.y = Math.atan2(pos.hx * Math.sign(p.speed), pos.hz * Math.sign(p.speed));
+    p.char.update(dt);
+  }
+}
+
+/* =========================================================
+   14. MINIMAP + HUD
+   ========================================================= */
+const mm = ui.minimap.getContext('2d');
+const MM_SIZE = ui.minimap.width;
+const MM_STATIC = document.createElement('canvas');
+MM_STATIC.width = MM_STATIC.height = MM_SIZE;
+
+function buildMinimapStatic() {
+  const g = MM_STATIC.getContext('2d');
+  const S = MM_SIZE;
+  const toMap = (v) => ((v + CFG.half) / (2 * CFG.half)) * S;
+
+  g.fillStyle = '#101720';
+  g.fillRect(0, 0, S, S);
+
+  // đường
+  g.fillStyle = '#38424f';
+  g.fillRect(0, 0, S, S);
+
+  // các ô phố
+  for (let i = 0; i < CFG.N; i++) {
+    for (let j = 0; j < CFG.N; j++) {
+      const cx = (i + 0.5) * CFG.cell - CFG.half;
+      const cz = (j + 0.5) * CFG.cell - CFG.half;
+      const x = toMap(cx - CFG.block / 2);
+      const z = toMap(cz - CFG.block / 2);
+      const w = (CFG.block / (2 * CFG.half)) * S;
+      g.fillStyle = '#1b2532';
+      g.fillRect(x, z, w, w);
+      g.strokeStyle = 'rgba(120,150,180,.18)';
+      g.lineWidth = 1;
+      g.strokeRect(x, z, w, w);
+    }
+  }
+}
+
+const MISSION_POINTS = [
+  { x: -105, z: -105, text: 'Đến ngã tư phía Tây Bắc nhận tiền.' },
+  { x: 105, z: 105, text: 'Chở “hàng” tới bến phía Đông Nam.' },
+  { x: -105, z: 105, text: 'Ghé điểm hẹn phía Tây Nam.' },
+  { x: 105, z: -105, text: 'Quay lại điểm xuất phát phía Đông Bắc.' },
+];
+
+function setMission(i) {
+  state.missionIndex = i % MISSION_POINTS.length;
+  const m = MISSION_POINTS[state.missionIndex];
+  marker.position.set(m.x, groundHeight(m.x, m.z) + 0.1, m.z);
+  ui.missionText.textContent = m.text;
+}
+
+let hudAccum = 0;
+function updateHud(dt) {
+  hudAccum += dt;
+
+  // điểm nhiệm vụ
+  const actorPos = state.mode === 'car' ? heroCar.pos : player.pos;
+  const d = Math.hypot(actorPos.x - marker.position.x, actorPos.z - marker.position.z);
+
+  marker.rotation.y += dt * 0.8;
+  const pulse = 1 + Math.sin(performance.now() * 0.003) * 0.06;
+  marker.scale.set(pulse, 1, pulse);
+
+  if (d < 4.2) {
+    state.money += 500;
+    toast('+ $500 · HOÀN THÀNH NHIỆM VỤ');
+    setMission(state.missionIndex + 1);
+  }
+
+  if (hudAccum > 0.1) {
+    hudAccum = 0;
+    ui.money.textContent = Math.round(state.money).toLocaleString('vi-VN');
+    ui.hpbar.style.width = `${state.health}%`;
+    ui.missionDist.textContent = `Còn ${Math.round(d)} m · ${state.mode === 'car' ? 'đang lái xe' : 'đang đi bộ'}`;
+
+    const stars = Math.min(5, Math.max(1, Math.round(Math.abs(state.mode === 'car' ? heroCar.speed : 0) / 9)));
+    ui.stars.innerHTML = Array.from({ length: 5 }, (_, i) => (i < stars ? '<b>★</b>' : '★')).join('');
+
+    if (state.mode === 'car') {
+      ui.speedVal.textContent = Math.round(Math.abs(heroCar.speed) * 3.6);
+    }
+
+    // gợi ý tương tác
+    const nearCar = state.mode === 'foot' && player.pos.distanceTo(heroCar.pos) < 6.5;
+    if (state.mode === 'car') {
+      ui.prompt.classList.add('on');
+      ui.promptText.textContent = 'XUỐNG XE';
+    } else if (nearCar) {
+      ui.prompt.classList.add('on');
+      ui.promptText.textContent = 'LÊN XE';
+    } else {
+      ui.prompt.classList.remove('on');
+    }
+
+    drawMinimap();
+  }
+}
+
+function drawMinimap() {
+  const S = MM_SIZE;
+  const toMap = (v) => ((v + CFG.half) / (2 * CFG.half)) * S;
+
+  mm.clearRect(0, 0, S, S);
+  mm.drawImage(MM_STATIC, 0, 0);
+
+  // điểm nhiệm vụ
+  const mx = toMap(marker.position.x);
+  const mz = toMap(marker.position.z);
+  mm.fillStyle = '#ffc94d';
+  mm.beginPath();
+  mm.arc(mx, mz, 7, 0, Math.PI * 2);
+  mm.fill();
+
+  // xe AI
+  mm.fillStyle = '#8fb6d8';
+  for (const t of traffic) {
+    mm.beginPath();
+    mm.arc(toMap(t.pos.x), toMap(t.pos.z), 3.2, 0, Math.PI * 2);
+    mm.fill();
+  }
+
+  // xe của người chơi
+  if (state.mode === 'foot') {
+    const hx = toMap(heroCar.pos.x);
+    const hz = toMap(heroCar.pos.z);
+    mm.fillStyle = '#ff5a4d';
+    mm.beginPath();
+    mm.arc(hx, hz, 4.6, 0, Math.PI * 2);
+    mm.fill();
+  }
+
+  // người chơi
+  const px = toMap(player.pos.x);
+  const pz = toMap(player.pos.z);
+  const heading = state.mode === 'car' ? heroCar.heading : player.heading;
+
+  mm.save();
+  mm.translate(px, pz);
+  mm.rotate(Math.PI - heading);
+  mm.fillStyle = '#ffffff';
+  mm.beginPath();
+  mm.moveTo(0, -9);
+  mm.lineTo(6, 7);
+  mm.lineTo(0, 3.5);
+  mm.lineTo(-6, 7);
+  mm.closePath();
+  mm.fill();
+  mm.restore();
+}
+
+/* =========================================================
+   15. VÒNG LẶP
+   ========================================================= */
+const clock = new THREE.Clock();
+let introAngle = 0;
+
+function introCamera(dt) {
+  introAngle += dt * 0.07;
+  const r = 190;
+  camera.position.set(Math.cos(introAngle) * r, 62 + Math.sin(introAngle * 0.8) * 10, Math.sin(introAngle) * r);
+  camera.lookAt(0, 8, 0);
+}
+
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  updateTraffic(dt);
+  updatePeds(dt);
+
+  if (state.running) {
+    if (state.mode === 'car') updateCar(dt);
+    else {
+      updateFoot(dt);
+      updateCameraFoot(dt);
+    }
+    updateHud(dt);
+    updateSun(state.mode === 'car' ? heroCar.pos : player.pos);
+  } else {
+    introCamera(dt);
+    updateSun(tmpA.set(0, 0, 0));
+  }
+
+  renderer.render(scene, camera);
+}
+
+// hook kiểm thử
+window.__game = { THREE, scene, camera, renderer, state, player, heroCar, assets, traffic, peds };
+
+/* =========================================================
+   16. KHỞI ĐỘNG
+   ========================================================= */
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+function startGame() {
+  if (state.running) return;
+  state.running = true;
+  ui.intro.classList.add('hidden');
+  ui.hud.classList.remove('hidden');
+  ui.hud.style.opacity = '1';
+
+  state.cam.yaw = 0;
+  state.cam.pitch = 0.24;
+  state.cam.dist = 8.2;
+
+  // đặt camera ngay sau lưng nhân vật để không bị trôi
+  const target = new THREE.Vector3(player.pos.x, player.pos.y + 1.45, player.pos.z);
+  camera.position.set(
+    target.x + Math.sin(state.cam.yaw) * Math.cos(state.cam.pitch) * state.cam.dist,
+    target.y + Math.sin(state.cam.pitch) * state.cam.dist,
+    target.z + Math.cos(state.cam.yaw) * Math.cos(state.cam.pitch) * state.cam.dist
+  );
+  camera.lookAt(target);
+  camera.fov = 58;
+  camera.updateProjectionMatrix();
+
+  toast('Chào mừng tới Neon City · nhấn F để lên xe');
+  setMission(0);
+}
+
+ui.startBtn.addEventListener('click', startGame);
+
+buildCity();
+buildMinimapStatic();
+spawnEntities();       // model dự phòng: intro vẫn có phố có người
+setMission(0);
+frame();
+
+// Khi model tải xong, thay nhân vật / xe dự phòng bằng model thật
+const urlParams = new URLSearchParams(location.search);
+loadAssets().then(() => {
+  if (assets.human || assets.car) rebuildEntities();
+  // hook kiểm thử: ?auto=1 tự vào game, thêm &drive=1 để bắt đầu trong xe
+  if (urlParams.has('auto')) {
+    startGame();
+    if (urlParams.has('drive')) {
+      player.pos.copy(heroCar.pos);
+      toggleVehicle();
+    }
+  }
+});
+
+function rebuildEntities() {
+  if (player.char) player.group.remove(player.char.group);
+  player.char = createHuman({});
+  player.group.add(player.char.group);
+
+  if (heroCar.model) heroCar.group.remove(heroCar.model);
+  heroCar.model = makeCarModel(0xd8352a, 1);
+  heroCar.group.add(heroCar.model);
+
+  for (const t of traffic) {
+    while (t.group.children.length) t.group.remove(t.group.children[0]);
+    t.group.add(makeCarModel(pick(CAR_COLORS), 0.8));
+  }
+
+  for (const p of peds) {
+    scene.remove(p.char.group);
+    const char = createHuman({
+      tint: { h: rand(-0.5, 0.5), s: rand(-0.3, 0.3), l: rand(-0.22, 0.16) },
+      height: rand(1.72, 1.86),
+    });
+    char.setSpeed(1.6);
+    scene.add(char.group);
+    p.char = char;
+  }
+}
+</script>
+</body>
+</html>
