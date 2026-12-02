@@ -145,7 +145,7 @@
 
   <div class="mission">
     <h4>● NHIỆM VỤ</h4>
-    <p id="missionText">Tìm chiếc xe màu đỏ đang đỗ trên đường vành đai.</p>
+    <p id="missionText">Tìm chiếc xe đang đỗ trên đường vành đai.</p>
     <div class="dist" id="missionDist">—</div>
   </div>
 
@@ -254,7 +254,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 1.12;
 app.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -292,10 +292,13 @@ function createSky() {
 }
 createSky();
 
-const hemi = new THREE.HemisphereLight(0xa8c6ff, 0x3a3340, 0.85);
+const hemi = new THREE.HemisphereLight(0xa8c6ff, 0x3a3340, 1.15);
 scene.add(hemi);
 
-const sun = new THREE.DirectionalLight(0xffd2a1, 2.6);
+const ambient = new THREE.AmbientLight(0x94a8c8, 0.35);
+scene.add(ambient);
+
+const sun = new THREE.DirectionalLight(0xffd2a1, 2.35);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.near = 1;
@@ -347,10 +350,10 @@ function noiseTexture(base, amount, repeat) {
 
 /* mặt đường + vỉa hè */
 function buildGround() {
-  const asphaltTex = noiseTexture('#23262c', 0.16, 48);
+  const asphaltTex = noiseTexture('#3d4149', 0.18, 40);
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(760, 760),
-    new THREE.MeshStandardMaterial({ map: asphaltTex, color: 0x8f939b, roughness: 0.96, metalness: 0.02 })
+    new THREE.MeshStandardMaterial({ map: asphaltTex, color: 0xffffff, roughness: 0.96, metalness: 0.02 })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.02;
@@ -957,7 +960,7 @@ const state = {
   running: false,
   mode: 'foot',           // 'foot' | 'car'
   keys: Object.create(null),
-  cam: { yaw: 0, pitch: 0.26, dist: 8.2 },
+  cam: { yaw: 0, pitch: 0.24, dist: 7.2 },
   money: 3450,
   health: 100,
   missionIndex: 0,
@@ -1358,12 +1361,12 @@ function updateCar(dt) {
 
   // camera sau xe
   const camTarget = tmpC.set(
-    heroCar.pos.x - fwd.x * 9.2,
-    3.9,
-    heroCar.pos.z - fwd.z * 9.2
+    heroCar.pos.x - fwd.x * 7.4,
+    3.2,
+    heroCar.pos.z - fwd.z * 7.4
   );
   camera.position.lerp(camTarget, 1 - Math.exp(-5.5 * dt));
-  camera.lookAt(heroCar.pos.x + fwd.x * 6, 1.5, heroCar.pos.z + fwd.z * 6);
+  camera.lookAt(heroCar.pos.x + fwd.x * 5.5, 1.45, heroCar.pos.z + fwd.z * 5.5);
 
   const targetFov = 58 + Math.abs(heroCar.speed) * 0.42;
   camera.fov = damp(camera.fov, clamp(targetFov, 58, 86), 3, dt);
@@ -1638,7 +1641,7 @@ function startGame() {
 
   state.cam.yaw = 0;
   state.cam.pitch = 0.24;
-  state.cam.dist = 8.2;
+  state.cam.dist = 7.2;
 
   // đặt camera ngay sau lưng nhân vật để không bị trôi
   const target = new THREE.Vector3(player.pos.x, player.pos.y + 1.45, player.pos.z);

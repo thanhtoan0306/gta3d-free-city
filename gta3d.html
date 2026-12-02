@@ -696,6 +696,7 @@ async function boot() {
         else if (n === 'glass') o.material = new THREE.MeshPhysicalMaterial({
           color: 0x223344, metalness: 0.0, roughness: 0.05, transparent: true, opacity: 0.55
         });
+        if (o.material) o.material.name = n || o.material.name;
         o.castShadow = true;
       });
       carTemplate.obj = root;
@@ -735,6 +736,8 @@ async function boot() {
   }
 
   buildCity();
+  player.pos.copy(randomRoadPoint());
+  player.heading = Math.random() < 0.5 ? 0 : Math.PI / 2;
   spawnPlayer();
   spawnTraffic(7);
   spawnPeds(16);
@@ -802,7 +805,8 @@ function spawnTraffic(n) {
     mesh.position.copy(pos);
     mesh.rotation.y = heading;
     scene.add(mesh);
-    traffic.push({ mesh, pos, heading, speed: rand(9, 18) });
+    const cruise = rand(9, 18);
+    traffic.push({ mesh, pos, heading, speed: cruise, cruise });
   }
 }
 
@@ -976,10 +980,14 @@ function updatePlayerCar(dt) {
 
   player.pos.addScaledVector(player.vel, dt);
 
+  // tốc độ hiện tại (dùng cho va chạm & truy nã)
+  player.speed = player.vel.dot(forward);
+
   const bx = player.pos.x, bz = player.pos.z;
   resolveCollisions(player.pos, player.radius, player.vel);
   if (bx !== player.pos.x || bz !== player.pos.z) {
     player.vel.multiplyScalar(0.55);
+    player.speed = player.vel.dot(forward);
     if (Math.abs(player.speed) > 24) addWanted(1, 'Đâm vào toà nhà');
   }
 
@@ -1034,7 +1042,11 @@ function resetCar() {
   player.vel.set(0, 0, 0);
   player.speed = 0;
   player.heading = Math.random() < 0.5 ? 0 : Math.PI / 2;
-  if (player.mesh) player.mesh.position.set(p.x, 0, p.z);
+  if (player.mesh) {
+    player.mesh.position.set(p.x, groundY(p.x, p.z), p.z);
+    player.mesh.rotation.set(0, player.heading, 0);
+  }
+  camLook.set(p.x, 1.5, p.z);
   toast('Đã kéo xe về đường');
 }
 /* =========================================================
@@ -1057,9 +1069,14 @@ function updateTraffic(dt) {
       const push = (3.6 - dist) * 0.5;
       t.pos.x += nx * push; t.pos.z += nz * push;
       player.pos.x -= nx * push * 0.6; player.pos.z -= nz * push * 0.6;
-      player.vel.x -= nx * 3.2; player.vel.z -= nz * 3.2;
-      t.speed *= 0.92;
+      // impulse scale theo dt để không phụ thuộc FPS
+      player.vel.x -= nx * 60 * dt; player.vel.z -= nz * 60 * dt;
+      // giảm tốc tức thời rồi hồi phục dần về tốc độ bay
+      t.speed = Math.max(4, t.speed * 0.7);
       if (Math.abs(player.speed) > 26) addWanted(1, 'Va chạm giao thông');
+    } else {
+      // hồi phục tốc độ về mức bình quân
+      t.speed = damp(t.speed, t.cruise, 0.6, dt);
     }
 
     t.mesh.position.set(t.pos.x, groundY(t.pos.x, t.pos.z), t.pos.z);
@@ -1219,16 +1236,19 @@ function busted() {
   state.wanted = 0;
   state.score = Math.max(0, state.score - 150);
   syncWanted();
+  ensurePolice();          // wanted=0 → xoá hết cảnh sát
   flashScreen();
   toast('BỊ BẮT — mất 150 điểm');
-  for (const c of police) {
-    c.pos.copy(randomRoadPoint());
-    c.speed = 0;
-  }
   const p = randomRoadPoint();
   player.pos.copy(p);
   player.vel.set(0, 0, 0);
   player.speed = 0;
+  player.heading = Math.random() < 0.5 ? 0 : Math.PI / 2;
+  if (player.mesh) {
+    player.mesh.position.set(p.x, groundY(p.x, p.z), p.z);
+    player.mesh.rotation.set(0, player.heading, 0);
+  }
+  camLook.set(p.x, 1.5, p.z);   // snap camera để không "bay" qua bản đồ
 }
 
 /* =========================================================
