@@ -269,7 +269,7 @@ sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.near = 1;
 sun.shadow.camera.far = 340;
-const SH = 80;
+const SH = 120;
 sun.shadow.camera.left = -SH; sun.shadow.camera.right = SH;
 sun.shadow.camera.top = SH;   sun.shadow.camera.bottom = -SH;
 sun.shadow.bias = -0.0006;
@@ -928,6 +928,9 @@ function initAudio() {
     osc.start();
   } catch (e) { console.warn('audio unavailable', e); }
 }
+document.addEventListener('visibilitychange', () => {
+  if (actx && actx.state === 'suspended' && !document.hidden) actx.resume();
+});
 function updateAudio() {
   if (!actx || !osc) return;
   const spd = Math.abs(player.speed);
@@ -1036,6 +1039,20 @@ function resolveCollisions(pos, radius, vel) {
       }
     }
   }
+  // va chạm xe cộ
+  for (const t of traffic) {
+    const dx = pos.x - t.pos.x, dz = pos.z - t.pos.z;
+    const rr = radius + 1.6;
+    const d2 = dx * dx + dz * dz;
+    if (d2 < rr * rr && d2 > 1e-6) {
+      const d = Math.sqrt(d2);
+      const nx = dx / d, nz = dz / d;
+      pos.x = t.pos.x + nx * rr;
+      pos.z = t.pos.z + nz * rr;
+      const vn = vel.x * nx + vel.z * nz;
+      if (vn < 0) { vel.x -= nx * vn * 1.2; vel.z -= nz * vn * 1.2; }
+    }
+  }
 }
 
 function resetCar() {
@@ -1059,10 +1076,10 @@ function updateTraffic(dt) {
     const fwd = new THREE.Vector3(Math.sin(t.heading), 0, Math.cos(t.heading));
     t.pos.addScaledVector(fwd, t.speed * dt);
 
-    if (t.pos.x > HALF) t.pos.x = -HALF;
-    if (t.pos.x < -HALF) t.pos.x = HALF;
-    if (t.pos.z > HALF) t.pos.z = -HALF;
-    if (t.pos.z < -HALF) t.pos.z = HALF;
+    if (t.pos.x > HALF) t.pos.x = -HALF + 1;
+    if (t.pos.x < -HALF) t.pos.x = HALF - 1;
+    if (t.pos.z > HALF) t.pos.z = -HALF + 1;
+    if (t.pos.z < -HALF) t.pos.z = HALF - 1;
 
     const dx = t.pos.x - player.pos.x, dz = t.pos.z - player.pos.z;
     const dist = Math.hypot(dx, dz);
@@ -1127,7 +1144,7 @@ function updatePeds(dt) {
 
     const cdx = p.group.position.x - player.pos.x;
     const cdz = p.group.position.z - player.pos.z;
-    if (cdx * cdx + cdz * cdz < 5.8 && Math.abs(player.speed) > 4) {
+    if (state.started && cdx * cdx + cdz * cdz < 5.8 && Math.abs(player.speed) > 4 && p.state !== 'down') {
       p.state = 'down';
       p.timer = 5;
       addWanted(1, 'Tông người đi bộ');
@@ -1354,9 +1371,11 @@ function toast(msg) {
   toastTimer = 2.6;
 }
 
+let flashTimer = 0;
 function flashScreen() {
   elFlash.style.opacity = '1';
-  setTimeout(() => { elFlash.style.opacity = '0'; }, 220);
+  if (flashTimer) clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { elFlash.style.opacity = '0'; flashTimer = 0; }, 220);
 }
 
 function updateHUD(dt) {
@@ -1364,11 +1383,14 @@ function updateHUD(dt) {
   elSpeed.textContent = Math.round(Math.abs(player.speed) * 3.6);
 
   const kmh = Math.abs(player.speed) * 3.6;
-  elGear.textContent = player.speed < -0.5 ? 'R' : (kmh < 2 ? 'N' : 'D' + clamp(Math.floor(kmh / 45) + 1, 1, 6));
+  const gearNum = kmh < 2 ? 'N' : 'D' + clamp(Math.ceil(kmh / 40), 1, 6);
+  elGear.textContent = player.speed < -0.5 ? 'R' : gearNum;
 
   if (toastTimer > 0) {
     toastTimer -= dt;
     if (toastTimer <= 0) elToast.classList.remove('show');
+  } else if (elToast.classList.contains('show')) {
+    elToast.classList.remove('show');
   }
 
   const cp = checkpoints[state.missionIndex];
@@ -1430,7 +1452,7 @@ function drawMinimap() {
   const cx = px(player.pos.x), cz = pz(player.pos.z);
   mapCtx.save();
   mapCtx.translate(cx, cz);
-  mapCtx.rotate(-player.heading + Math.PI);
+  mapCtx.rotate(player.heading + Math.PI);
   mapCtx.beginPath();
   mapCtx.moveTo(0, -7);
   mapCtx.lineTo(5, 5);
